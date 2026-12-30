@@ -34,8 +34,10 @@ function populateFields(state) {
   if (emailEl) emailEl.textContent = state.adminEmail || "حساب المدير";
 
   // Previews
+  const logoPrev = document.getElementById("previewOfficialLogo");
   const heroPrev = document.getElementById("previewHeroBanner");
   const bgPrev = document.getElementById("previewBgBlur");
+  if (logoPrev) logoPrev.src = state.branding.logoUrl || "assets/images/voco-official-logo.png";
   if (heroPrev) heroPrev.src = state.branding.heroBannerUrl;
   if (bgPrev) bgPrev.src = state.branding.bgBlurUrl || state.branding.heroBannerUrl;
 

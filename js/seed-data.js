@@ -3,6 +3,7 @@
 
 export const DEFAULT_BRANDING = {
   brandEn: "VOCO",
+  logoUrl: "assets/images/voco-official-logo.png",
   factoryName: "شركة فوكو للصناعات الغذائية",
   heroTitle: "شركة فوكو للصناعات الغذائية — بوابة الإنتاج وتوريد الويفر",
   heroDesc:

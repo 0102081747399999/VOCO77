@@ -19,12 +19,7 @@ const NAV_ITEMS = [
   { id: "settings", href: "settings.html", icon: "admin_panel_settings", label: "إدارة الموقع", short: "الإدارة" }
 ];
 
-const VOCO_LOGO_SVG = `
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <rect x="2" y="2" width="20" height="20" rx="5" stroke="#C8102E" stroke-width="2"></rect>
-    <path d="M2 9H22M2 15H22M9 2V22M15 2V22" stroke="#0D213F" stroke-width="1.5"></path>
-  </svg>
-`;
+const getLogoSrc = () => escapeHtml(store.branding.logoUrl || "assets/images/voco-official-logo.png");
 
 const WHATSAPP_SVG = `
   <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -122,8 +117,8 @@ export function mountLayout({
           : "";
       return `
         <a href="${item.href}" class="${cls} ${isActive ? "active" : ""}" ${isActive ? 'aria-current="page"' : ""}>
-          <span class="material-symbols-outlined" aria-hidden="true">${item.icon}</span>
-          <span>${item.label}</span>
+          <span class="nav-icon-box"><span class="material-symbols-outlined" aria-hidden="true">${item.icon}</span></span>
+          <span class="nav-label-text">${item.label}</span>
           ${badge}
         </a>
       `;
@@ -147,8 +142,11 @@ export function mountLayout({
         <div class="hero-banner-body">
           <div class="hero-top-row">
             <div class="hero-badge">
-              <span class="voco-wordmark">VOCO</span>
-              <span class="hero-badge-text" id="heroBadgeSubtext">شركة فوكو للصناعات الغذائية</span>
+              <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="hero-badge-logo voco-logo-sync">
+              <div class="hero-badge-copy">
+                <span class="hero-badge-text" id="heroBadgeSubtext">${escapeHtml(store.branding.factoryName)}</span>
+                <span class="hero-badge-sub">نظام إدارة المخزون والإنتاج والمبيعات B2B</span>
+              </div>
             </div>
             <button type="button" class="edit-img-btn admin-only" style="position: static;" data-edit-img="hero_banner">
               <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">photo_camera</span>
@@ -192,12 +190,14 @@ export function mountLayout({
     <!-- Persistent Right-Side Desktop Sidebar (RTL) -->
     <aside class="erp-sidebar" aria-label="القائمة الجانبية">
       <div class="sidebar-brand">
-        <a href="index.html" class="voco-logo-card">
-          <div class="voco-logo-top">
-            <span class="voco-wordmark" id="sidebarWordmark">VOCO</span>
-            ${VOCO_LOGO_SVG}
+        <a href="index.html" class="sidebar-official-brand" aria-label="شركة فوكو للصناعات الغذائية">
+          <div class="sidebar-logo-medallion">
+            <img data-img-key="official_logo" src="${getLogoSrc()}" alt="شعار شركة فوكو للصناعات الغذائية" class="voco-logo-sync">
           </div>
-          <span class="voco-subtext" id="sidebarFactoryName">${escapeHtml(store.branding.factoryName)}</span>
+          <div class="sidebar-brand-copy">
+            <span class="sidebar-brand-title" id="sidebarFactoryName">${escapeHtml(store.branding.factoryName)}</span>
+            <span class="sidebar-brand-pill">البوابة الرسمية للإدارة والإنتاج</span>
+          </div>
         </a>
       </div>
 
@@ -232,7 +232,9 @@ export function mountLayout({
             <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="فتح القائمة">
               <span class="material-symbols-outlined" aria-hidden="true">menu</span>
             </button>
-            <a href="index.html" class="mobile-brand-mini">VOCO</a>
+            <a href="index.html" class="mobile-brand-mini" aria-label="الرئيسية VOCO">
+              <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="mobile-topbar-logo voco-logo-sync">
+            </a>
             <div style="min-width: 0;">
               <h1 class="page-title">${escapeHtml(pageTitle)}</h1>
               <p class="page-subtitle">${currentShift} • ${formatArabicDate()}</p>
@@ -270,13 +272,13 @@ export function mountLayout({
 
     <!-- Mobile Slide-Over Drawer -->
     <dialog id="mobileDrawer" class="mobile-drawer" aria-label="قائمة الجوال">
-      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px; gap: 8px;">
-        <div class="voco-logo-card" style="padding: 8px 10px; flex: 1;">
-          <div class="voco-logo-top">
-            <span class="voco-wordmark" style="font-size: 19px;">VOCO</span>
-            ${VOCO_LOGO_SVG}
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.16); margin-bottom: 14px; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+          <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="drawer-logo-img voco-logo-sync">
+          <div class="sidebar-brand-copy" style="align-items: flex-start; text-align: right; min-width: 0;">
+            <span class="sidebar-brand-title" style="font-size: 13.5px;">${escapeHtml(store.branding.factoryName)}</span>
+            <span class="sidebar-brand-pill">VOCO Official</span>
           </div>
-          <span class="voco-subtext" style="font-size: 11px;">${escapeHtml(store.branding.factoryName)}</span>
         </div>
         <button type="button" id="closeDrawerBtn" class="modal-close-btn" style="color: #fff;" aria-label="إغلاق القائمة">
           <span class="material-symbols-outlined" aria-hidden="true">close</span>
@@ -297,7 +299,7 @@ export function mountLayout({
     <dialog id="adminAuthModal" class="erp-modal" aria-label="تسجيل دخول الإدارة">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span class="voco-wordmark" style="font-size: 20px;">VOCO</span>
+          <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="voco-modal-logo voco-logo-sync">
           <div>
             <h2 class="modal-title">لوحة تحكم المالك والإدارة</h2>
             <p class="modal-desc">أدخل بريدك وكلمة السر لتعديل الموقع والصور والطلبات بنفسك.</p>
@@ -579,6 +581,11 @@ export function mountLayout({
 
     const waLaunch = document.getElementById("waDirectLaunch");
     if (waLaunch) waLaunch.href = buildWhatsAppHref();
+
+    const logoSrc = b.logoUrl || "assets/images/voco-official-logo.png";
+    document.querySelectorAll(".voco-logo-sync").forEach((img) => {
+      if (img.getAttribute("src") !== logoSrc) img.src = logoSrc;
+    });
 
     const heroImg = document.getElementById("heroBannerImg");
     if (heroImg && b.heroBannerUrl && heroImg.getAttribute("src") !== b.heroBannerUrl) {

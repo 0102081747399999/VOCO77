@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700;800&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/images/voco-favicon.png">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -40,7 +41,23 @@
         </button>
       </section>
 
-      <!-- Visual Media Editors (Hero Banner + Blurred Global Background) -->
+      <!-- Visual Media Editors (Official Logo + Hero Banner + Blurred Global Background) -->
+      <article class="card card-pad" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+          <div style="width: 108px; height: 108px; border-radius: 50%; padding: 3px; background: linear-gradient(135deg, #fff, #e2e8f0); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16); flex-shrink: 0;">
+            <img id="previewOfficialLogo" data-img-key="official_logo" src="assets/images/voco-official-logo.png" alt="الشعار الرسمي لشركة فوكو" class="voco-logo-sync" style="width: 100%; height: 100%; border-radius: 50%; object-fit: contain; background: #fff;">
+          </div>
+          <div>
+            <h3 class="chart-title">الشعار الرسمي للمصنع (اللوجو)</h3>
+            <p class="chart-sub">يظهر تلقائياً في الشريط الجانبي، الهيرو، قائمة الموبايل، الفواتير، ونوافذ الإدارة.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" data-edit-img="official_logo">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
+          <span>تغيير اللوجو</span>
+        </button>
+      </article>
+
       <section class="settings-grid">
         <article class="card card-pad form-stack">
           <div style="display: flex; justify-content: space-between; align-items: center;">

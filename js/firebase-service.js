@@ -39,7 +39,7 @@ import {
   INITIAL_REVIEWS
 } from "./seed-data.js";
 
-const CACHE_KEY = "voco_erp_cache_v3";
+const CACHE_KEY = "voco_erp_cache_v4";
 const SESSION_ADMIN_KEY = "voco_admin_session_v2";
 
 function loadCache() {
@@ -121,6 +121,9 @@ function normalizeBranding(b) {
   }
   if (!merged.showcaseBoxesUrl || merged.showcaseBoxesUrl === "assets/images/wafer-boxes-pack.jpg") {
     merged.showcaseBoxesUrl = "assets/images/voco-boxes-showcase.jpg";
+  }
+  if (!merged.logoUrl) {
+    merged.logoUrl = "assets/images/voco-official-logo.png";
   }
   return merged;
 }
@@ -222,10 +225,18 @@ async function seedFirestoreIfEmpty() {
     if (!brandSnap.exists()) {
       batch.set(doc(db, "site_settings", "branding"), DEFAULT_BRANDING);
       dirty = true;
-    } else if (brandSnap.data()?.brandEn === "FOCO" || !brandSnap.data()?.showcaseBoxesUrl) {
+    } else if (
+      brandSnap.data()?.brandEn === "FOCO" ||
+      !brandSnap.data()?.showcaseBoxesUrl ||
+      !brandSnap.data()?.logoUrl
+    ) {
       batch.set(
         doc(db, "site_settings", "branding"),
-        { brandEn: "VOCO", showcaseBoxesUrl: "assets/images/voco-boxes-showcase.jpg" },
+        {
+          brandEn: "VOCO",
+          showcaseBoxesUrl: brandSnap.data()?.showcaseBoxesUrl || "assets/images/voco-boxes-showcase.jpg",
+          logoUrl: brandSnap.data()?.logoUrl || "assets/images/voco-official-logo.png"
+        },
         { merge: true }
       );
       dirty = true;
@@ -898,6 +909,11 @@ export async function uploadAndSaveImage({ imgKey, file }) {
 
   if (imgKey === "showcase_boxes") {
     await saveBrandingSettings({ showcaseBoxesUrl: finalUrl });
+    return finalUrl;
+  }
+
+  if (imgKey === "official_logo") {
+    await saveBrandingSettings({ logoUrl: finalUrl });
     return finalUrl;
   }
 
