@@ -130,12 +130,12 @@ function renderOrders() {
     .map(
       (o) => `
         <tr>
-          <td class="tabular-nums" style="font-weight: 700;">${escapeHtml(o.code)}</td>
-          <td style="font-weight: 700;">${escapeHtml(o.client)}</td>
-          <td>${escapeHtml(o.flavor)}</td>
-          <td class="tabular-nums" style="font-weight: 700;">${Number(o.qty).toLocaleString("en-US")} كرتونة</td>
-          <td>${escapeHtml(o.dest)}</td>
-          <td>
+          <td class="tabular-nums" data-label="رقم الطلب" style="font-weight: 700;">${escapeHtml(o.code)}</td>
+          <td class="cell-full" data-label="العميل" style="font-weight: 800;">${escapeHtml(o.client)}</td>
+          <td data-label="النكهة">${escapeHtml(o.flavor)}</td>
+          <td class="tabular-nums" data-label="الكمية" style="font-weight: 700;">${Number(o.qty).toLocaleString("en-US")} كرتونة</td>
+          <td data-label="الوجهة">${escapeHtml(o.dest)}</td>
+          <td data-label="الحالة">
             ${
               store.isAdmin
                 ? `<select class="form-control" style="padding: 4px 24px 4px 8px; font-size: 12px; width: auto;" data-status-order="${escapeHtml(o.id || o.code)}" aria-label="حالة الطلب">
@@ -146,7 +146,7 @@ function renderOrders() {
                 : `<span class="badge ${getStatusBadge(o.status)}">${escapeHtml(o.status)}</span>`
             }
           </td>
-          <td style="white-space: nowrap;">
+          <td class="cell-actions" data-label="إجراء" style="white-space: nowrap;">
             <button type="button" class="btn btn-outline btn-sm" data-invoice-id="${escapeHtml(o.id || o.code)}">
               الفاتورة
             </button>

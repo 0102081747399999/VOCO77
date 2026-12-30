@@ -29,9 +29,9 @@ function computeRawTotalTons(rawMaterials) {
 }
 
 function renderBarChart(ledger) {
-  const days = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
-  const baseIncoming = [12, 16, 11, 17, 14, 15.5];
-  const baseOutgoing = [3.6, 3.1, 3.9, 3.4, 4.25, 3.8];
+  const days = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+  const baseIncoming = [12, 16, 11, 17, 14, 15.5, 13.2];
+  const baseOutgoing = [3.6, 3.1, 3.9, 3.4, 4.25, 3.8, 3.3];
 
   const today = getTodayISO();
   let extraIn = 0;
@@ -47,23 +47,27 @@ function renderBarChart(ledger) {
 
   const maxIn = 24;
   const maxOut = 6.5;
-  const chartBottom = 160;
-  const chartHeight = 135;
+  const chartBottom = 186;
+  const chartHeight = 142;
 
   const bars = days
     .map((day, idx) => {
-      const x = 68 + idx * 94;
-      const inH = Math.max(12, Math.round((baseIncoming[idx] / maxIn) * chartHeight));
-      const outH = Math.max(12, Math.round((baseOutgoing[idx] / maxOut) * chartHeight));
+      const x = 32 + idx * 92;
+      const inH = Math.max(14, Math.round((baseIncoming[idx] / maxIn) * chartHeight));
+      const outH = Math.max(14, Math.round((baseOutgoing[idx] / maxOut) * chartHeight));
+      const inY = chartBottom - inH;
+      const outY = chartBottom - outH;
       return `
         <g>
-          <rect x="${x}" y="${chartBottom - inH}" width="22" height="${inH}" rx="4" fill="#0D213F">
+          <rect x="${x}" y="${inY}" width="21" height="${inH}" rx="5" fill="url(#vocoBarNavy)">
             <title>وارد خامات (${day}): ${baseIncoming[idx]} طن</title>
           </rect>
-          <rect x="${x + 26}" y="${chartBottom - outH}" width="22" height="${outH}" rx="4" fill="#C8102E">
+          <text x="${x + 10.5}" y="${inY - 6}" text-anchor="middle" fill="#0D213F" font-size="10.5" font-weight="700" font-family="Inter">${baseIncoming[idx]}</text>
+          <rect x="${x + 26}" y="${outY}" width="21" height="${outH}" rx="5" fill="url(#vocoBarRed)">
             <title>منصرف إنتاج (${day}): ${baseOutgoing[idx]} ألف كرتونة</title>
           </rect>
-          <text x="${x + 24}" y="184" text-anchor="middle" fill="#475569" font-size="12" font-family="Cairo">${day}</text>
+          <text x="${x + 36.5}" y="${outY - 6}" text-anchor="middle" fill="#C8102E" font-size="10.5" font-weight="700" font-family="Inter">${baseOutgoing[idx]}</text>
+          <text x="${x + 23.5}" y="214" text-anchor="middle" fill="#1E293B" font-size="14" font-weight="700" font-family="Cairo">${day}</text>
         </g>
       `;
     })
@@ -72,10 +76,20 @@ function renderBarChart(ledger) {
   const svg = document.getElementById("weeklyComparisonSvg");
   if (!svg) return;
   svg.innerHTML = `
-    <line x1="36" y1="25" x2="624" y2="25" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
-    <line x1="36" y1="70" x2="624" y2="70" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
-    <line x1="36" y1="115" x2="624" y2="115" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
-    <line x1="36" y1="${chartBottom}" x2="624" y2="${chartBottom}" stroke="#CBD5E1"></line>
+    <defs>
+      <linearGradient id="vocoBarNavy" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1E40AF"></stop>
+        <stop offset="100%" stop-color="#0D213F"></stop>
+      </linearGradient>
+      <linearGradient id="vocoBarRed" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#F43F5E"></stop>
+        <stop offset="100%" stop-color="#C8102E"></stop>
+      </linearGradient>
+    </defs>
+    <line x1="16" y1="42" x2="664" y2="42" stroke="#CBD5E1" stroke-dasharray="4 4"></line>
+    <line x1="16" y1="90" x2="664" y2="90" stroke="#CBD5E1" stroke-dasharray="4 4"></line>
+    <line x1="16" y1="138" x2="664" y2="138" stroke="#CBD5E1" stroke-dasharray="4 4"></line>
+    <line x1="16" y1="${chartBottom}" x2="664" y2="${chartBottom}" stroke="#94A3B8" stroke-width="1.5"></line>
     ${bars}
   `;
 }
@@ -84,7 +98,7 @@ function renderDonutChart(waferProducts) {
   const totalDaily = waferProducts.reduce((s, p) => s + (Number(p.dailyProduction) || 0), 0) || 1;
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
-  const colors = ["#0D213F", "#B45309", "#C8102E"];
+  const colors = ["#2A120A", "#123E8A", "#C8102E"];
 
   let offset = 0;
   const arcs = waferProducts
@@ -100,10 +114,10 @@ function renderDonutChart(waferProducts) {
   const svg = document.getElementById("flavorDonutSvg");
   if (svg) {
     svg.innerHTML = `
-      <circle cx="80" cy="80" r="${radius}" fill="none" stroke="#E2E8F0" stroke-width="22"></circle>
+      <circle cx="80" cy="80" r="${radius}" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="22"></circle>
       ${arcs}
-      <text x="80" y="76" text-anchor="middle" fill="#111827" font-size="18" font-weight="800" font-family="Inter">${totalDaily.toLocaleString("en-US")}</text>
-      <text x="80" y="96" text-anchor="middle" fill="#475569" font-size="11" font-family="Cairo">كرتونة اليوم</text>
+      <text x="80" y="77" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800" font-family="Inter">${totalDaily.toLocaleString("en-US")}</text>
+      <text x="80" y="97" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700" font-family="Cairo">كرتونة اليوم</text>
     `;
   }
 
@@ -112,13 +126,19 @@ function renderDonutChart(waferProducts) {
     legend.innerHTML = waferProducts
       .map((p, idx) => {
         const pct = Math.round(((Number(p.dailyProduction) || 0) / totalDaily) * 100);
+        const col = colors[idx % colors.length];
         return `
-          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px;">
-            <span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 700;">
-              <span style="width: 10px; height: 10px; border-radius: 50%; background: ${colors[idx % colors.length]};"></span>
-              ${escapeHtml(p.name)}
-            </span>
-            <span class="tabular-nums" style="font-weight: 800;">${pct}%</span>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px;">
+              <span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 700;">
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: ${col};"></span>
+                ${escapeHtml(p.name)}
+              </span>
+              <span class="tabular-nums" style="font-weight: 800; color: ${col};">${pct}%</span>
+            </div>
+            <div style="width: 100%; height: 6px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden;">
+              <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, ${col}, ${col}cc);"></div>
+            </div>
           </div>
         `;
       })
@@ -265,13 +285,13 @@ function renderDashboard(state) {
       const opBadge = r.op === "وارد" ? "badge-success" : "badge-warning";
       return `
         <tr>
-          <td class="tabular-nums">${escapeHtml(r.date)}</td>
-          <td><span class="badge ${opBadge}">${escapeHtml(r.op)}</span></td>
-          <td style="font-weight: 700;">${escapeHtml(r.item)}</td>
-          <td class="tabular-nums" style="font-weight: 700;">${escapeHtml(r.qty)}</td>
-          <td style="color: var(--text-muted);">${escapeHtml(r.weight)}</td>
-          <td>${escapeHtml(r.partner)}</td>
-          <td><span class="badge badge-neutral">${escapeHtml(r.status)}</span></td>
+          <td class="tabular-nums" data-label="التاريخ">${escapeHtml(r.date)}</td>
+          <td data-label="نوع العملية"><span class="badge ${opBadge}">${escapeHtml(r.op)}</span></td>
+          <td class="cell-full" data-label="اسم الصنف" style="font-weight: 800;">${escapeHtml(r.item)}</td>
+          <td class="tabular-nums" data-label="الكمية" style="font-weight: 700;">${escapeHtml(r.qty)}</td>
+          <td data-label="وزن الوحدة" style="color: var(--text-muted);">${escapeHtml(r.weight)}</td>
+          <td data-label="المورد / العميل">${escapeHtml(r.partner)}</td>
+          <td data-label="الحالة"><span class="badge badge-neutral">${escapeHtml(r.status)}</span></td>
         </tr>
       `;
     })

@@ -58,14 +58,14 @@ function renderLedger() {
       const opClass = r.op === "وارد" ? "badge-success" : "badge-warning";
       return `
         <tr>
-          <td class="tabular-nums">${escapeHtml(r.date)}</td>
-          <td><span class="badge badge-neutral">${escapeHtml(r.cat)}</span></td>
-          <td><span class="badge ${opClass}">${escapeHtml(r.op)}</span></td>
-          <td style="font-weight: 700;">${escapeHtml(r.item)}</td>
-          <td class="tabular-nums" style="font-weight: 700;">${escapeHtml(r.qty)}</td>
-          <td style="color: var(--text-muted);">${escapeHtml(r.weight)}</td>
-          <td>${escapeHtml(r.partner)}</td>
-          <td><span class="badge badge-neutral">${escapeHtml(r.status)}</span></td>
+          <td class="tabular-nums" data-label="التاريخ">${escapeHtml(r.date)}</td>
+          <td data-label="التصنيف"><span class="badge badge-neutral">${escapeHtml(r.cat)}</span></td>
+          <td data-label="نوع العملية"><span class="badge ${opClass}">${escapeHtml(r.op)}</span></td>
+          <td class="cell-full" data-label="الصنف" style="font-weight: 800;">${escapeHtml(r.item)}</td>
+          <td class="tabular-nums" data-label="الكمية" style="font-weight: 700;">${escapeHtml(r.qty)}</td>
+          <td data-label="الوزن / العبوة" style="color: var(--text-muted);">${escapeHtml(r.weight)}</td>
+          <td data-label="المورد / العميل">${escapeHtml(r.partner)}</td>
+          <td data-label="الحالة"><span class="badge badge-neutral">${escapeHtml(r.status)}</span></td>
         </tr>
       `;
     })

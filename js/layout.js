@@ -589,6 +589,11 @@ export function mountLayout({
     if (bgPhoto && targetBg && bgPhoto.getAttribute("src") !== targetBg) {
       bgPhoto.src = targetBg;
     }
+    const showcaseImg = document.getElementById("showcaseBoxesImg");
+    const targetShowcase = b.showcaseBoxesUrl || "assets/images/voco-boxes-showcase.jpg";
+    if (showcaseImg && showcaseImg.getAttribute("src") !== targetShowcase) {
+      showcaseImg.src = targetShowcase;
+    }
 
     const pendingNow = state.orders.filter((o) => o.status !== "تم الشحن").length;
     const badgeEl = document.getElementById("navPendingBadge");

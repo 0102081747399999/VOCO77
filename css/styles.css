@@ -15,10 +15,10 @@
   --charcoal: #121419;
   --charcoal-secondary: #1E2430;
 
-  /* Frosted Surface Tokens */
-  --glass-card: rgba(255, 255, 255, 0.91);
-  --glass-card-solid: rgba(255, 255, 255, 0.96);
-  --glass-header: rgba(255, 255, 255, 0.88);
+  /* Frosted Surface Tokens (80% crystal-glossy executive look) */
+  --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(244, 248, 255, 0.76) 100%);
+  --glass-card-solid: rgba(255, 255, 255, 0.94);
+  --glass-header: rgba(255, 255, 255, 0.84);
   --surface-low: rgba(245, 247, 251, 0.88);
   --surface-high: #ECEFF4;
   --pure-white: #FFFFFF;
@@ -498,9 +498,16 @@ body:not(.is-admin) .admin-only {
 }
 
 /* Main Content Container */
+#pageContent {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .erp-content {
   flex: 1;
   width: 100%;
+  min-width: 0;
   max-width: 1440px;
   margin: 0 auto;
   padding: 22px 22px 110px;
@@ -607,12 +614,46 @@ body:not(.is-admin) .admin-only {
    Glassmorphic Cards, Buttons, Badges
    ========================================================================== */
 .card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
   background: var(--glass-card);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.32),
+    0 14px 34px rgba(6, 12, 28, 0.20),
+    0 2px 6px rgba(6, 12, 28, 0.08);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(200, 16, 46, 0.65) 0%, rgba(255, 255, 255, 0.98) 50%, rgba(27, 75, 143, 0.65) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .card-pad {
@@ -853,8 +894,10 @@ body:not(.is-admin) .admin-only {
 
 .charts-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chart-card {
@@ -862,6 +905,36 @@ body:not(.is-admin) .admin-only {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chart-svg-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.bar-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.donut-chart-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.donut-chart-svg {
+  display: block;
+  width: 164px;
+  max-width: 100%;
+  height: auto;
 }
 
 .chart-header {
@@ -1041,8 +1114,16 @@ body:not(.is-admin) .admin-only {
 
 .reviews-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: 14px;
+}
+
+.acc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .review-card {
@@ -1452,6 +1533,16 @@ dialog.mobile-drawer {
 /* ==========================================================================
    Strict Responsive Breakpoints (Desktop -> Tablet -> Mobile)
    ========================================================================== */
+.kpi-grid,
+.materials-grid,
+.wafer-grid,
+.b2b-layout,
+.reviews-layout,
+.settings-grid {
+  min-width: 0;
+  max-width: 100%;
+}
+
 @media (max-width: 1220px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .materials-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1459,7 +1550,7 @@ dialog.mobile-drawer {
   .b2b-layout,
   .reviews-layout,
   .showcase-strip,
-  .settings-grid { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); }
   .filter-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1475,6 +1566,85 @@ dialog.mobile-drawer {
   .wa-popover { left: 14px; bottom: 138px; }
 }
 
+/* Mobile Table -> Glossy Executive Cards (zero horizontal swiping on phones) */
+@media (max-width: 767px) {
+  .table-scroll {
+    overflow-x: visible;
+  }
+  .data-table,
+  .b2b-layout .data-table {
+    min-width: 0 !important;
+    width: 100%;
+    display: block;
+  }
+  .data-table thead {
+    display: none;
+  }
+  .data-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+  }
+  .data-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 246, 253, 0.78) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 4px 14px rgba(10, 18, 36, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  .data-table tbody td,
+  .b2b-layout .data-table tbody td {
+    padding: 0;
+    border-bottom: none;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .data-table tbody td.tabular-nums {
+    white-space: normal;
+  }
+  .data-table tbody td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-subtle);
+    line-height: 1.2;
+  }
+  .data-table tbody td.cell-full {
+    order: -1;
+    grid-column: 1 / -1;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed rgba(20, 28, 45, 0.12);
+  }
+  .data-table tbody td.cell-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(20, 28, 45, 0.12);
+  }
+  .data-table tbody td.cell-actions::before {
+    margin-left: auto;
+  }
+  .data-table tbody td[colspan] {
+    grid-column: 1 / -1;
+    align-items: center;
+    text-align: center;
+  }
+  .data-table tbody td[colspan]::before {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .erp-topbar { padding: 10px 12px; }
   .erp-content { padding: 12px 12px 132px; gap: 16px; }
@@ -1487,14 +1657,44 @@ dialog.mobile-drawer {
   .hero-banner, .hero-banner-body { min-height: 200px; padding: 18px; }
   .hero-title { font-size: 18.5px; }
   .hero-desc { font-size: 13px; }
-  .kpi-grid,
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 14px;
+    gap: 8px;
+  }
+  .kpi-value { font-size: 21px; }
+  .kpi-label { font-size: 12px; }
+  .kpi-icon { width: 32px; height: 32px; }
+  .acc-summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .acc-summary-grid .card-pad {
+    padding: 12px 10px;
+  }
+  .acc-summary-grid .kpi-icon {
+    display: none;
+  }
   .materials-grid,
   .wafer-grid,
   .form-row-2,
-  .filter-grid-5 { grid-template-columns: 1fr; }
+  .filter-grid-5 { grid-template-columns: minmax(0, 1fr); }
+  .chart-card { padding: 15px; gap: 12px; }
+  .chart-title { font-size: 15px; }
+  .table-card-head { padding: 14px 15px; }
   .section-header { padding: 14px 16px; }
   .section-title { font-size: 17px; }
   .wa-tooltip { display: none; }
+}
+
+@media (max-width: 350px) {
+  .kpi-grid,
+  .acc-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Print Stylesheet */

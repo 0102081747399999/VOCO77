@@ -88,8 +88,8 @@
             <span class="legend-item"><span class="legend-dot" style="background: var(--voco-red);"></span> منصرف إنتاج (ألف كرتونة)</span>
           </div>
         </header>
-        <div style="width: 100%; overflow-x: auto;">
-          <svg id="weeklyComparisonSvg" viewBox="0 0 650 200" style="width: 100%; min-width: 440px; height: 210px;" role="img" aria-label="مقارنة الوارد والمنصرف الأسبوعي"></svg>
+        <div class="chart-svg-wrap">
+          <svg id="weeklyComparisonSvg" viewBox="0 0 680 230" class="bar-chart-svg" role="img" aria-label="مقارنة الوارد والمنصرف الأسبوعي"></svg>
         </div>
       </article>
 
@@ -98,10 +98,10 @@
           <h3 class="chart-title">توزيع الإنتاج حسب النكهة</h3>
           <p class="chart-sub">بسكوت ويفر كلاسيك (غير محشي)</p>
         </header>
-        <div style="display: flex; justify-content: center; padding: 6px 0;">
-          <svg id="flavorDonutSvg" viewBox="0 0 160 160" style="width: 164px; height: 164px;" role="img" aria-label="توزيع نكهات الويفر"></svg>
+        <div class="donut-chart-wrap">
+          <svg id="flavorDonutSvg" viewBox="0 0 160 160" class="donut-chart-svg" role="img" aria-label="توزيع نكهات الويفر"></svg>
         </div>
-        <div id="flavorDonutLegend" style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--slate-border); padding-top: 12px;"></div>
+        <div id="flavorDonutLegend" style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--slate-border); padding-top: 12px;"></div>
       </article>
     </section>
 
@@ -119,7 +119,11 @@
         </div>
       </div>
       <div class="img-editable-wrap" style="min-height: 240px;">
-        <img src="assets/images/wafer-boxes-pack.jpg" alt="علب وكراتين بسكوت ويفر VOCO بنكهات الشوكولاتة والفانيليا والفراولة" class="showcase-strip-img" loading="lazy">
+        <img id="showcaseBoxesImg" data-img-key="showcase_boxes" src="assets/images/voco-boxes-showcase.jpg" alt="علب وكراتين بسكوت ويفر VOCO بنكهات الشوكولاتة والفانيليا والفراولة" class="showcase-strip-img" loading="lazy">
+        <button type="button" class="edit-img-btn admin-only" data-edit-img="showcase_boxes">
+          <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">photo_camera</span>
+          <span>تغيير الصورة</span>
+        </button>
       </div>
     </section>
 

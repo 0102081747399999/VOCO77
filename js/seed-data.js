@@ -9,6 +9,7 @@ export const DEFAULT_BRANDING = {
     "متابعة لحظية لأرصدة الخامات، خطوط بسكوت الويفر غير المحشي، وطلبات الموزعين والتصدير بجودة عالية ومزامنة فورية.",
   heroBannerUrl: "assets/images/hero-factory.png",
   bgBlurUrl: "assets/images/hero-factory.png",
+  showcaseBoxesUrl: "assets/images/voco-boxes-showcase.jpg",
   activeLines: "خطوط الويفر 1 - 3 قيد التشغيل",
   lineStatus: "نشط",
   whatsappNumber: "201145554163",
@@ -253,37 +254,37 @@ export const INITIAL_WAFER_PRODUCTS = [
     id: "w_choc",
     name: "ويفر شوكولاتة",
     flavorKey: "شوكولاتة",
-    subtitle: "بسكوت ويفر كلاسيك - غير محشي",
+    subtitle: "كرتونة عرض VOCO بني غامق — بسكوت ويفر غير محشي",
     specs: "24 علبة × 12 قطعة / كرتونة",
     stock: 6400,
     dailyProduction: 1955,
     lineName: "خط إنتاج ويفر 1",
     imgKey: "wafer_choc",
-    imgUrl: "assets/images/wafer-chocolate.jpg"
+    imgUrl: "assets/images/voco-box-chocolate.jpg"
   },
   {
     id: "w_van",
     name: "ويفر فانيليا",
     flavorKey: "فانيليا",
-    subtitle: "بسكوت ويفر كلاسيك - غير محشي",
+    subtitle: "كرتونة عرض VOCO أزرق ملكي — بسكوت ويفر غير محشي",
     specs: "24 علبة × 12 قطعة / كرتونة",
     stock: 4850,
     dailyProduction: 1360,
     lineName: "خط إنتاج ويفر 2",
     imgKey: "wafer_van",
-    imgUrl: "assets/images/wafer-vanilla.jpg"
+    imgUrl: "assets/images/voco-box-vanilla.jpg"
   },
   {
     id: "w_str",
     name: "ويفر فراولة",
     flavorKey: "فراولة",
-    subtitle: "بسكوت ويفر كلاسيك - غير محشي",
+    subtitle: "كرتونة عرض VOCO أحمر داكن — بسكوت ويفر غير محشي",
     specs: "24 علبة × 12 قطعة / كرتونة",
     stock: 3200,
     dailyProduction: 935,
     lineName: "خط إنتاج ويفر 3",
     imgKey: "wafer_str",
-    imgUrl: "assets/images/wafer-strawberry.jpg"
+    imgUrl: "assets/images/voco-box-strawberry.jpg"
   }
 ];
 

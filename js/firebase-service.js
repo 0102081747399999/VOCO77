@@ -39,7 +39,7 @@ import {
   INITIAL_REVIEWS
 } from "./seed-data.js";
 
-const CACHE_KEY = "voco_erp_cache_v2";
+const CACHE_KEY = "voco_erp_cache_v3";
 const SESSION_ADMIN_KEY = "voco_admin_session_v2";
 
 function loadCache() {
@@ -99,6 +99,18 @@ async function sha256Hex(str) {
     .join("");
 }
 
+const LEGACY_WAFER_IMAGES = {
+  "assets/images/wafer-chocolate.jpg": "assets/images/voco-box-chocolate.jpg",
+  "assets/images/wafer-vanilla.jpg": "assets/images/voco-box-vanilla.jpg",
+  "assets/images/wafer-strawberry.jpg": "assets/images/voco-box-strawberry.jpg"
+};
+
+function normalizeWaferProduct(p) {
+  if (!p) return p;
+  const imgUrl = LEGACY_WAFER_IMAGES[p.imgUrl] || p.imgUrl;
+  return { ...p, imgUrl };
+}
+
 function normalizeBranding(b) {
   const merged = { ...DEFAULT_BRANDING, ...(b || {}) };
   if (!merged.brandEn || merged.brandEn.toUpperCase() === "FOCO") {
@@ -106,6 +118,9 @@ function normalizeBranding(b) {
   }
   if (typeof merged.whatsappMessage === "string" && merged.whatsappMessage.includes("FOCO")) {
     merged.whatsappMessage = merged.whatsappMessage.replace(/FOCO/g, "VOCO");
+  }
+  if (!merged.showcaseBoxesUrl || merged.showcaseBoxesUrl === "assets/images/wafer-boxes-pack.jpg") {
+    merged.showcaseBoxesUrl = "assets/images/voco-boxes-showcase.jpg";
   }
   return merged;
 }
@@ -115,7 +130,7 @@ const savedSession = loadAdminSession();
 
 export const store = {
   rawMaterials: cached?.rawMaterials || structuredClone(INITIAL_RAW_MATERIALS),
-  waferProducts: cached?.waferProducts || structuredClone(INITIAL_WAFER_PRODUCTS),
+  waferProducts: (cached?.waferProducts || structuredClone(INITIAL_WAFER_PRODUCTS)).map(normalizeWaferProduct),
   orders: cached?.orders || structuredClone(INITIAL_ORDERS),
   ledger: cached?.ledger || structuredClone(INITIAL_LEDGER),
   reviews: cached?.reviews || structuredClone(INITIAL_REVIEWS),
@@ -207,9 +222,26 @@ async function seedFirestoreIfEmpty() {
     if (!brandSnap.exists()) {
       batch.set(doc(db, "site_settings", "branding"), DEFAULT_BRANDING);
       dirty = true;
-    } else if (brandSnap.data()?.brandEn === "FOCO") {
-      batch.set(doc(db, "site_settings", "branding"), { brandEn: "VOCO" }, { merge: true });
+    } else if (brandSnap.data()?.brandEn === "FOCO" || !brandSnap.data()?.showcaseBoxesUrl) {
+      batch.set(
+        doc(db, "site_settings", "branding"),
+        { brandEn: "VOCO", showcaseBoxesUrl: "assets/images/voco-boxes-showcase.jpg" },
+        { merge: true }
+      );
       dirty = true;
+    }
+
+    // Migrate legacy wafer product image paths in Firestore to branded VOCO carton photos
+    if (!matSnap.empty) {
+      const prodSnap = await getDocs(collection(db, "wafer_products"));
+      prodSnap.forEach((pd) => {
+        const data = pd.data();
+        const mapped = LEGACY_WAFER_IMAGES[data?.imgUrl];
+        if (mapped) {
+          batch.update(doc(db, "wafer_products", pd.id), { imgUrl: mapped });
+          dirty = true;
+        }
+      });
     }
 
     if (dirty) await batch.commit();
@@ -280,7 +312,7 @@ export async function initDataService() {
     collection(db, "wafer_products"),
     (snap) => {
       if (!snap.empty) {
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        const list = snap.docs.map((d) => normalizeWaferProduct({ id: d.id, ...d.data() }));
         list.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
         store.waferProducts = list;
       }
@@ -861,6 +893,11 @@ export async function uploadAndSaveImage({ imgKey, file }) {
 
   if (imgKey === "bg_blur") {
     await saveBrandingSettings({ bgBlurUrl: finalUrl });
+    return finalUrl;
+  }
+
+  if (imgKey === "showcase_boxes") {
+    await saveBrandingSettings({ showcaseBoxesUrl: finalUrl });
     return finalUrl;
   }
 
