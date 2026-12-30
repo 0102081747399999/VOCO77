@@ -180,6 +180,11 @@ export function mountLayout({
   bgLayer.innerHTML = `
     <img id="globalBgPhoto" class="voco-bg-photo" src="${escapeHtml(store.branding.bgBlurUrl || store.branding.heroBannerUrl)}" alt="">
     <div class="voco-bg-mesh"></div>
+    <div class="voco-bg-orbs">
+      <span class="voco-orb orb-cocoa"></span>
+      <span class="voco-orb orb-crimson"></span>
+      <span class="voco-orb orb-blue"></span>
+    </div>
     <div class="voco-bg-grain"></div>
   `;
 
@@ -407,6 +412,33 @@ export function mountLayout({
   const contentMount = shell.querySelector("#erpContentMount");
   contentMount.appendChild(pageContentEl);
   pageContentEl.hidden = false;
+
+  const footerEl = document.createElement("footer");
+  footerEl.className = "erp-footer card no-print";
+  footerEl.setAttribute("aria-label", "تذييل شركة فوكو للصناعات الغذائية");
+  footerEl.innerHTML = `
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="footer-logo-img voco-logo-sync">
+        <div class="footer-brand-copy">
+          <strong class="footer-brand-title">${escapeHtml(store.branding.factoryName)}</strong>
+          <span class="footer-flavors">
+            <span><i style="background:#4A2511;"></i> شوكولاتة</span>
+            <span><i style="background:#1D4ED8;"></i> فانيليا</span>
+            <span><i style="background:#C8102E;"></i> فراولة</span>
+          </span>
+        </div>
+      </div>
+      <nav class="footer-links" aria-label="روابط سريعة">
+        ${NAV_ITEMS.map((item) => `<a href="${item.href}">${item.label}</a>`).join("")}
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-policies">سياسة الجودة والسلامة الغذائية • خصوصية الطلبات والعملاء • شروط التوريد والتصدير</p>
+      <p class="footer-copy">© 2026 شركة فوكو للصناعات الغذائية (VOCO) — جميع الحقوق محفوظة</p>
+    </div>
+  `;
+  contentMount.appendChild(footerEl);
 
   document.body.prepend(shell);
   document.body.prepend(bgLayer);

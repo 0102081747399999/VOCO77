@@ -106,6 +106,38 @@
       </article>
     </section>
 
+    <!-- Factory Craft & Standards Strip -->
+    <section class="voco-craft-strip" aria-label="مميزات خطوط إنتاج فوكو">
+      <div class="craft-pill card">
+        <span class="section-icon-pill cocoa"><span class="material-symbols-outlined" aria-hidden="true">cookie</span></span>
+        <div class="craft-pill-copy">
+          <strong>ويفر مقرمش غير محشي</strong>
+          <span>مواصفة كلاسيك ثابتة</span>
+        </div>
+      </div>
+      <div class="craft-pill card">
+        <span class="section-icon-pill crimson"><span class="material-symbols-outlined" aria-hidden="true">palette</span></span>
+        <div class="craft-pill-copy">
+          <strong>3 نكهات أصلية</strong>
+          <span>شوكولاتة • فانيليا • فراولة</span>
+        </div>
+      </div>
+      <div class="craft-pill card">
+        <span class="section-icon-pill blue"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span></span>
+        <div class="craft-pill-copy">
+          <strong>جملة ومحافظات وتصدير</strong>
+          <span>كراتين متينة 24×12</span>
+        </div>
+      </div>
+      <div class="craft-pill card">
+        <span class="section-icon-pill green"><span class="material-symbols-outlined" aria-hidden="true">verified</span></span>
+        <div class="craft-pill-copy">
+          <strong>جودة ومزامنة لحظية</strong>
+          <span>متابعة فورية عبر Firebase</span>
+        </div>
+      </div>
+    </section>
+
     <!-- Wafer Biscuit & Packaging Showcase -->
     <section class="card showcase-strip" aria-label="علب ومنتجات بسكوت الويفر">
       <div class="showcase-strip-body">
@@ -160,9 +192,12 @@
     <!-- Live Website Orders Section -->
     <section class="card table-card" aria-label="أحدث طلبات العملاء المسجلة على الموقع">
       <div class="table-card-head">
-        <div>
-          <h3 class="chart-title" style="font-size: 17px;">أحدث طلبات العملاء المسجلة على الموقع</h3>
-          <p class="chart-sub">أي أوردر يُرسل من الموقع يُحفظ فوراً في Firebase ويسمع هنا وفي لوحة الإدارة.</p>
+        <div class="section-head-with-icon">
+          <span class="section-icon-pill crimson"><span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span></span>
+          <div>
+            <h3 class="chart-title" style="font-size: 17px;">أحدث طلبات العملاء المسجلة على الموقع</h3>
+            <p class="chart-sub">أي أوردر يُرسل من الموقع يُحفظ فوراً في Firebase ويسمع هنا وفي لوحة الإدارة.</p>
+          </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" id="openHomeOrderBtn" class="btn btn-primary">
@@ -192,9 +227,12 @@
     <!-- Recent Transactions Log Table -->
     <section class="card table-card" aria-label="أحدث حركات المخزن والإنتاج">
       <div class="table-card-head">
-        <div>
-          <h3 class="chart-title" style="font-size: 17px;">أحدث حركات المخزن والإنتاج</h3>
-          <p class="chart-sub">سجل مباشر لعمليات الوارد والمنصرف المعتمدة</p>
+        <div class="section-head-with-icon">
+          <span class="section-icon-pill blue"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span></span>
+          <div>
+            <h3 class="chart-title" style="font-size: 17px;">أحدث حركات المخزن والإنتاج</h3>
+            <p class="chart-sub">سجل مباشر لعمليات الوارد والمنصرف المعتمدة</p>
+          </div>
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <a href="accounting.html" class="btn btn-outline">عرض السجل الكامل</a>
@@ -225,9 +263,12 @@
     <!-- Customer Ratings & Reviews Section -->
     <section class="card card-pad" id="reviewsSection" aria-label="تقييمات عملائنا">
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--slate-border); padding-bottom: 14px; margin-bottom: 16px;">
-        <div>
-          <h3 style="margin: 0; font-size: 19px; font-weight: 800; color: var(--charcoal);">تقييمات عملائنا وآراء الموزعين</h3>
-          <p class="chart-sub">شاركنا تجربتك مع بسكوت ويفر VOCO وخدمة التوريد</p>
+        <div class="section-head-with-icon">
+          <span class="section-icon-pill amber"><span class="material-symbols-outlined" aria-hidden="true">hotel_class</span></span>
+          <div>
+            <h3 style="margin: 0; font-family: var(--font-display); font-size: 18.5px; font-weight: 800; color: var(--charcoal);">تقييمات عملائنا وآراء الموزعين</h3>
+            <p class="chart-sub">شاركنا تجربتك مع بسكوت ويفر VOCO وخدمة التوريد</p>
+          </div>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; background: #FFFBEB; border: 1px solid #FDE68A; padding: 8px 14px; border-radius: 12px;">
           <span style="color: #F59E0B; font-size: 20px;">★</span>
@@ -239,7 +280,7 @@
       <div class="reviews-layout">
         <div id="reviewsList" class="reviews-list"></div>
 
-        <form id="reviewForm" class="form-stack" style="background: var(--surface-low); padding: 16px; border-radius: 12px; border: 1px solid var(--slate-border);">
+        <form id="reviewForm" class="form-stack review-form-glass">
           <h4 style="margin: 0; font-size: 15.5px; font-weight: 800;">أضف تقييمك لنا</h4>
           <div class="form-group">
             <span class="form-label">اختر عدد النجوم</span>

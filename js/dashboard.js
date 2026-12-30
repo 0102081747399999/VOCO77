@@ -153,7 +153,7 @@ function renderWaferMiniGallery(waferProducts) {
   wrap.innerHTML = waferProducts
     .map(
       (p) => `
-      <a href="products.html" class="card" style="text-decoration: none; color: inherit; overflow: hidden; display: flex; flex-direction: column;">
+      <a href="products.html" class="card wafer-mini-card" style="text-decoration: none; color: inherit; overflow: hidden; display: flex; flex-direction: column;">
         <div class="img-editable-wrap" style="height: 150px;">
           <img data-img-key="${escapeHtml(p.imgKey)}" src="${escapeHtml(p.imgUrl)}" alt="${escapeHtml(p.name)}" loading="lazy">
           <span class="badge badge-success card-status-badge">متاح ${Number(p.stock).toLocaleString("en-US")}</span>
@@ -192,6 +192,7 @@ function renderReviews(reviews) {
     .slice(0, 6)
     .map((r) => {
       const stars = "★".repeat(Number(r.rating) || 5) + "☆".repeat(Math.max(0, 5 - (Number(r.rating) || 5)));
+      const initial = escapeHtml((r.name || "ع").replace(/^أ\.\s*/, "").trim().charAt(0) || "ع");
       return `
         <article class="review-card">
           <div>
@@ -203,10 +204,13 @@ function renderReviews(reviews) {
             </div>
             <p style="margin: 0; font-size: 13px; color: var(--charcoal); line-height: 1.55;">"${escapeHtml(r.comment)}"</p>
           </div>
-          <div style="border-top: 1px solid var(--slate-border); padding-top: 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;">
-            <div>
-              <strong style="display: block; font-size: 13px;">${escapeHtml(r.name)}</strong>
-              <span style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(r.company)}</span>
+          <div style="border-top: 1px solid var(--slate-border); padding-top: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+              <span class="review-avatar" aria-hidden="true">${initial}</span>
+              <div style="min-width: 0;">
+                <strong style="display: block; font-size: 13px;">${escapeHtml(r.name)}</strong>
+                <span style="font-size: 11.5px; color: var(--text-muted);">${escapeHtml(r.company)}</span>
+              </div>
             </div>
             <span class="tabular-nums" style="font-size: 11px; color: var(--text-subtle); white-space: nowrap;">${escapeHtml(r.date)}</span>
           </div>
