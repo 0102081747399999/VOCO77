@@ -1,4 +1,4 @@
-// FOCO ERP — Firebase Initialization (v13.5.1 Modular SDK)
+// VOCO ERP — Firebase Initialization (v13.5.1 Modular SDK)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
 import {
@@ -7,6 +7,7 @@ import {
   persistentMultipleTabManager
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyAzwKCcfUWnWB0jTxHy9abQtRi5UE4zrKA",
@@ -28,8 +29,9 @@ export const db = initializeFirestore(app, {
   })
 });
 
-// Initialize Firebase Storage
+// Initialize Firebase Storage & Auth
 export const storage = getStorage(app);
+export const auth = getAuth(app);
 
 // Initialize Firebase Analytics safely (guards against adblockers/unsupported contexts)
 export let analytics = null;

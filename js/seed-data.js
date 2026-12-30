@@ -1,15 +1,23 @@
-// FOCO ERP — Initial Seed Data (Arabic RTL Wafer Manufacturing)
+// VOCO ERP — Initial Seed Data (Arabic RTL Wafer Manufacturing)
 // Used for initial Firestore database seeding and local fallback cache
 
 export const DEFAULT_BRANDING = {
-  heroBannerUrl: "assets/images/hero-factory.png",
+  brandEn: "VOCO",
   factoryName: "شركة فوكو للصناعات الغذائية",
-  brandEn: "FOCO",
+  heroTitle: "شركة فوكو للصناعات الغذائية — بوابة الإنتاج وتوريد الويفر",
+  heroDesc:
+    "متابعة لحظية لأرصدة الخامات، خطوط بسكوت الويفر غير المحشي، وطلبات الموزعين والتصدير بجودة عالية ومزامنة فورية.",
+  heroBannerUrl: "assets/images/hero-factory.png",
+  bgBlurUrl: "assets/images/hero-factory.png",
   activeLines: "خطوط الويفر 1 - 3 قيد التشغيل",
   lineStatus: "نشط",
   whatsappNumber: "201145554163",
+  supportPhoneDisplay: "+20 114 555 4163",
+  supportGreeting: "خدمة العملاء تحت أمركم على مدار الساعة لاستفسارات الجملة والتصدير وتوريد الخامات.",
   whatsappMessage:
-    "مرحباً شركة فوكو للصناعات الغذائية، لدي استفسار بخصوص طلبية بسكوت ويفر / توريد خامات وأرغب في التواصل معكم."
+    "مرحباً شركة فوكو للصناعات الغذائية (VOCO)، لدي استفسار بخصوص طلبية بسكوت ويفر / توريد خامات وأرغب في التواصل معكم.",
+  adminDisplayName: "إدارة شركة فوكو",
+  adminRoleLabel: "لوحة تحكم المالك"
 };
 
 export const INITIAL_RAW_MATERIALS = [
@@ -411,5 +419,35 @@ export const INITIAL_LEDGER = [
     flavor: "فراولة",
     status: "قيد التجهيز",
     createdAt: 1798360000000
+  }
+];
+
+export const INITIAL_REVIEWS = [
+  {
+    id: "REV-101",
+    name: "م. كريم عبد الله",
+    company: "شركة النيل لتجارة الأغذية — القاهرة",
+    rating: 5,
+    comment: "قرمشة ممتازة وثابتة في كل شحنة، وتغليف الكراتين يتحمل النقل للمحافظات بدون كسر. تعامل راقٍ والتزام في المواعيد.",
+    date: "2026-12-28",
+    createdAt: 1798460000000
+  },
+  {
+    id: "REV-102",
+    name: "سالم القحطاني",
+    company: "مؤسسة الخليج للأغذية — السعودية",
+    rating: 5,
+    comment: "طلبية ويفر الفانيليا والشوكولاتة وصلت مطابقة لمواصفة التصدير بالكامل. خدمة العملاء سريعة جداً على الواتساب.",
+    date: "2026-12-25",
+    createdAt: 1798200000000
+  },
+  {
+    id: "REV-103",
+    name: "أ. محمد الشريف",
+    company: "أسواق الإسكندرية الكبرى",
+    rating: 4,
+    comment: "منتج مطلوب جداً في السوق، ونكهة الفراولة لها إقبال ممتاز من التجار. نتمنى الاستمرار بنفس الجودة.",
+    date: "2026-12-21",
+    createdAt: 1797850000000
   }
 ];

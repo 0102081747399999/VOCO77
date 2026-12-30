@@ -2,24 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FOCO ERP — الإنتاج والويفر والطلبات | شركة فوكو للصناعات الغذائية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VOCO ERP — الإنتاج والويفر والطلبات | شركة فوكو للصناعات الغذائية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700;800&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 24px;">
+  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 22px;">
     <section class="section-header">
       <div>
         <h2 class="section-title">خطوط بسكوت الويفر الكلاسيك (غير محشي) وبوابة الطلبات</h2>
-        <p class="section-desc">إدارة المخزون الجاهز للشحن، تسجيل الإنتاج اليومي، واستقبال طلبات الموزعين والمحافظات والتصدير مع ربط لحظي بـ Firebase.</p>
+        <p class="section-desc">اطلب كميتك مباشرة وسوف تصل فوراً إلى لوحة إدارة VOCO مع إصدار ملخص فاتورة فوري.</p>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <span class="badge badge-critical" style="padding: 6px 14px; font-size: 12.5px;">منتج فوكو: بسكوت ويفر غير محشي</span>
-        <button type="button" id="openProductionBtn" class="btn btn-dark">
+        <span class="badge badge-critical" style="padding: 6px 14px; font-size: 12.5px;">منتج VOCO: بسكوت ويفر غير محشي</span>
+        <button type="button" id="openProductionBtn" class="btn btn-dark admin-only">
           <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">factory</span>
           <span>تسجيل إنتاج يومي</span>
         </button>
@@ -33,8 +33,8 @@
     <section class="b2b-layout">
       <form id="b2bOrderForm" class="card card-pad form-stack">
         <header style="border-bottom: 1px solid var(--slate-border); padding-bottom: 12px;">
-          <h3 style="margin: 0; font-size: 17px; font-weight: 700;">نموذج طلب شراء جملة / تصدير</h3>
-          <p class="chart-sub">يُخصم الطلب من الرصيد تلقائياً ويُسجّل في سجل المبيعات مع إصدار فاتورة فورية.</p>
+          <h3 style="margin: 0; font-size: 17px; font-weight: 800;">نموذج طلب شراء جملة / تصدير</h3>
+          <p class="chart-sub">يصل طلبك فوراً لإدارة شركة فوكو (VOCO) مع إصدار فاتورة فورية.</p>
         </header>
 
         <div class="form-group">
@@ -71,7 +71,7 @@
 
         <div class="form-group">
           <label for="orderPhone" class="form-label">رقم الهاتف / الواتساب</label>
-          <input id="orderPhone" type="tel" placeholder="010xxxxxxxx" required class="form-control tabular-nums">
+          <input id="orderPhone" type="tel" dir="ltr" placeholder="010xxxxxxxx" required class="form-control tabular-nums">
         </div>
 
         <div class="form-group">
@@ -88,8 +88,8 @@
       <div class="card table-card">
         <div class="table-card-head">
           <div>
-            <h3 style="margin: 0; font-size: 17px; font-weight: 700;">سجل المبيعات والطلبات الخارجة</h3>
-            <p class="chart-sub">يمكنك تحديث حالة الطلب أو معاينة وطباعة الفاتورة الفورية</p>
+            <h3 style="margin: 0; font-size: 17px; font-weight: 800;">سجل المبيعات والطلبات الواردة</h3>
+            <p class="chart-sub">يمكن للمدير تحديث حالة الطلب أو حذف الطلب، ومعاينة الفاتورة الفورية</p>
           </div>
         </div>
         <div class="table-scroll">
@@ -136,7 +136,7 @@
           </div>
           <div class="form-group">
             <label for="prodDateInput" class="form-label">تاريخ الإنتاج</label>
-            <input id="prodDateInput" type="date" required class="form-control tabular-nums">
+            <input id="prodDateInput" type="date" dir="ltr" required class="form-control tabular-nums">
           </div>
         </div>
         <div class="form-group">
@@ -151,11 +151,51 @@
     </form>
   </dialog>
 
+  <!-- Modal: Edit Wafer Product Details (Admin) -->
+  <dialog id="editProdModal" class="erp-modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">تعديل بيانات منتج الويفر</h2>
+        <p class="modal-desc">تغيير الاسم، الوصف، مواصفة الكرتونة، أو الرصيد الجاهز.</p>
+      </div>
+      <button type="button" id="closeEditProdBtn" class="modal-close-btn" aria-label="إغلاق">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <form id="editProdForm">
+      <input type="hidden" id="editProdId">
+      <div class="modal-body form-stack">
+        <div class="form-group">
+          <label for="editProdName" class="form-label">اسم المنتج</label>
+          <input id="editProdName" type="text" required class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="editProdSub" class="form-label">الوصف المختصر</label>
+          <input id="editProdSub" type="text" required class="form-control">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editProdSpecs" class="form-label">مواصفة الكرتونة</label>
+            <input id="editProdSpecs" type="text" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="editProdStock" class="form-label">الرصيد المتاح (كرتونة)</label>
+            <input id="editProdStock" type="number" min="0" required class="form-control tabular-nums">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelEditProdBtn" class="btn btn-outline">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Modal: Invoice Preview -->
   <dialog id="invoiceModal" class="erp-modal">
     <div class="modal-header">
       <div style="display: flex; align-items: center; gap: 12px;">
-        <span class="foco-wordmark" style="font-size: 22px;">FOCO</span>
+        <span class="voco-wordmark" style="font-size: 22px;">VOCO</span>
         <div>
           <h2 class="modal-title">ملخص فاتورة طلبية B2B</h2>
           <p id="invCode" class="modal-desc tabular-nums">ORD-2026-884</p>

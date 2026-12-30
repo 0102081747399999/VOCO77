@@ -2,24 +2,22 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FOCO ERP — لوحة التحكم الرئيسية | شركة فوكو للصناعات الغذائية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VOCO ERP — لوحة التحكم الرئيسية | شركة فوكو للصناعات الغذائية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700;800&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 24px;">
+  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 22px;">
     <!-- KPI Summary Cards -->
     <section class="kpi-grid" aria-label="مؤشرات الأداء الرئيسية">
       <article class="card kpi-card">
         <div class="kpi-head">
           <h3 class="kpi-label">إجمالي مخزون الخامات</h3>
-          <span class="kpi-icon">
-            <span class="material-symbols-outlined" aria-hidden="true">warehouse</span>
-          </span>
+          <span class="kpi-icon blue"><span class="material-symbols-outlined" aria-hidden="true">warehouse</span></span>
         </div>
         <div class="kpi-value-row">
           <span id="kpiTotalRaw" class="kpi-value">0.0</span>
@@ -34,9 +32,7 @@
       <article class="card kpi-card">
         <div class="kpi-head">
           <h3 class="kpi-label">إجمالي الوارد اليوم (خامات)</h3>
-          <span class="kpi-icon green">
-            <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
-          </span>
+          <span class="kpi-icon green"><span class="material-symbols-outlined" aria-hidden="true">local_shipping</span></span>
         </div>
         <div class="kpi-value-row">
           <span id="kpiIncomingToday" class="kpi-value">0.0</span>
@@ -51,9 +47,7 @@
       <article class="card kpi-card">
         <div class="kpi-head">
           <h3 class="kpi-label">إجمالي إنتاج الويفر اليوم</h3>
-          <span class="kpi-icon red">
-            <span class="material-symbols-outlined" aria-hidden="true">factory</span>
-          </span>
+          <span class="kpi-icon red"><span class="material-symbols-outlined" aria-hidden="true">factory</span></span>
         </div>
         <div class="kpi-value-row">
           <span id="kpiProductionToday" class="kpi-value">0</span>
@@ -68,9 +62,7 @@
       <article class="card kpi-card">
         <div class="kpi-head">
           <h3 class="kpi-label">طلبات الشراء قيد التنفيذ</h3>
-          <span class="kpi-icon amber">
-            <span class="material-symbols-outlined" aria-hidden="true">shopping_cart_checkout</span>
-          </span>
+          <span class="kpi-icon amber"><span class="material-symbols-outlined" aria-hidden="true">shopping_cart_checkout</span></span>
         </div>
         <div class="kpi-value-row">
           <span id="kpiPendingOrders" class="kpi-value">0</span>
@@ -89,15 +81,15 @@
         <header class="chart-header">
           <div>
             <h3 class="chart-title">مقارنة حركة الوارد (خامات) والمنصرف (كراتين ويفر)</h3>
-            <p class="chart-sub">الأداء الأسبوعي لخطوط الإنتاج والتوريد (مربوط لحظياً مع Firebase)</p>
+            <p class="chart-sub">الأداء الأسبوعي لخطوط الإنتاج والتوريد — مربوط لحظياً مع Firebase</p>
           </div>
           <div class="chart-legend">
-            <span class="legend-item"><span class="legend-dot" style="background: var(--charcoal);"></span> وارد خامات (طن)</span>
-            <span class="legend-item"><span class="legend-dot" style="background: var(--foco-red);"></span> منصرف إنتاج (ألف كرتونة)</span>
+            <span class="legend-item"><span class="legend-dot" style="background: #0D213F;"></span> وارد خامات (طن)</span>
+            <span class="legend-item"><span class="legend-dot" style="background: var(--voco-red);"></span> منصرف إنتاج (ألف كرتونة)</span>
           </div>
         </header>
         <div style="width: 100%; overflow-x: auto;">
-          <svg id="weeklyComparisonSvg" viewBox="0 0 650 200" style="width: 100%; min-width: 480px; height: 210px;" role="img" aria-label="مقارنة الوارد والمنصرف الأسبوعي"></svg>
+          <svg id="weeklyComparisonSvg" viewBox="0 0 650 200" style="width: 100%; min-width: 440px; height: 210px;" role="img" aria-label="مقارنة الوارد والمنصرف الأسبوعي"></svg>
         </div>
       </article>
 
@@ -113,6 +105,27 @@
       </article>
     </section>
 
+    <!-- Wafer Biscuit & Packaging Showcase -->
+    <section class="card showcase-strip" aria-label="علب ومنتجات بسكوت الويفر">
+      <div class="showcase-strip-body">
+        <span class="badge badge-critical" style="width: fit-content;">منتجات VOCO الكلاسيكية</span>
+        <h3 style="margin: 0; font-size: 22px; font-weight: 800; color: var(--charcoal);">بسكوت ويفر مقرمش (غير محشي) — عبوات جملة وتصدير</h3>
+        <p style="margin: 0; font-size: 13.5px; color: var(--text-muted); line-height: 1.7;">
+          كراتين وعلب عرض جاهزة للموزعين والسوبر ماركت وأسواق التصدير بنكهات <strong>الشوكولاتة، الفانيليا، والفراولة</strong>، بخامات غذائية معتمدة ومواصفة تعبئة متينة (24 علبة × 12 قطعة / كرتونة).
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;">
+          <a href="products.html" class="btn btn-primary">تصفح المنتجات واطلب الآن</a>
+          <a href="settings.html" class="btn btn-outline admin-only">تخصيص صور ومحتوى الموقع</a>
+        </div>
+      </div>
+      <div class="img-editable-wrap" style="min-height: 240px;">
+        <img src="assets/images/wafer-boxes-pack.jpg" alt="علب وكراتين بسكوت ويفر VOCO بنكهات الشوكولاتة والفانيليا والفراولة" class="showcase-strip-img" loading="lazy">
+      </div>
+    </section>
+
+    <!-- 3 Quick Wafer Flavor Cards -->
+    <section id="dashboardWaferStrip" class="wafer-grid" aria-label="نكهات بسكوت الويفر"></section>
+
     <!-- Recent Transactions Log Table -->
     <section class="card table-card" aria-label="أحدث حركات المخزن والإنتاج">
       <div class="table-card-head">
@@ -122,7 +135,7 @@
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <a href="accounting.html" class="btn btn-outline">عرض السجل الكامل</a>
-          <button type="button" id="openQuickIncomingBtn" class="btn btn-primary">
+          <button type="button" id="openQuickIncomingBtn" class="btn btn-primary admin-only">
             <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add_circle</span>
             <span>تسجيل وارد جديد</span>
           </button>
@@ -146,29 +159,71 @@
       </div>
     </section>
 
-    <!-- Quick Links Strip -->
-    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
-      <a href="materials.html" class="card card-pad" style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+    <!-- Customer Ratings & Reviews Section -->
+    <section class="card card-pad" id="reviewsSection" aria-label="تقييمات عملائنا">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--slate-border); padding-bottom: 14px; margin-bottom: 16px;">
         <div>
-          <strong style="font-size: 15px; display: block;">قسم الخامات والوارد</strong>
-          <span style="font-size: 12.5px; color: var(--text-muted);">الدقيق، السكر، النشا، السمنة، الأسانسات، الألوان</span>
+          <h3 style="margin: 0; font-size: 19px; font-weight: 800; color: var(--charcoal);">تقييمات عملائنا وآراء الموزعين</h3>
+          <p class="chart-sub">شاركنا تجربتك مع بسكوت ويفر VOCO وخدمة التوريد</p>
         </div>
-        <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></span>
-      </a>
-      <a href="products.html" class="card card-pad" style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-        <div>
-          <strong style="font-size: 15px; display: block;">بوابة طلبات B2B والتصدير</strong>
-          <span style="font-size: 12.5px; color: var(--text-muted);">شوكولاتة، فانيليا، فراولة — غير محشي</span>
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFFBEB; border: 1px solid #FDE68A; padding: 8px 14px; border-radius: 12px;">
+          <span style="color: #F59E0B; font-size: 20px;">★</span>
+          <strong id="reviewsAvgValue" class="tabular-nums" style="font-size: 20px; color: var(--charcoal);">5.0</strong>
+          <span id="reviewsCountLabel" style="font-size: 12px; font-weight: 700; color: var(--warning-text);">0 تقييم</span>
         </div>
-        <span class="kpi-icon red"><span class="material-symbols-outlined" aria-hidden="true">cookie</span></span>
-      </a>
-      <a href="accounting.html" class="card card-pad" style="text-decoration: none; color: inherit; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-        <div>
-          <strong style="font-size: 15px; display: block;">الحسابات وتصدير التقارير</strong>
-          <span style="font-size: 12.5px; color: var(--text-muted);">تصفية دقيقة وتصدير PDF / Excel</span>
-        </div>
-        <span class="kpi-icon green"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
-      </a>
+      </div>
+
+      <div class="reviews-layout">
+        <div id="reviewsList" class="reviews-list"></div>
+
+        <form id="reviewForm" class="form-stack" style="background: var(--surface-low); padding: 16px; border-radius: 12px; border: 1px solid var(--slate-border);">
+          <h4 style="margin: 0; font-size: 15.5px; font-weight: 800;">أضف تقييمك لنا</h4>
+          <div class="form-group">
+            <span class="form-label">اختر عدد النجوم</span>
+            <div id="reviewStarPicker" class="star-picker" role="group" aria-label="تقييم بالنجوم">
+              <button type="button" class="star-btn" data-star="1" aria-label="نجمة">★</button>
+              <button type="button" class="star-btn" data-star="2" aria-label="نجمتان">★</button>
+              <button type="button" class="star-btn" data-star="3" aria-label="3 نجوم">★</button>
+              <button type="button" class="star-btn" data-star="4" aria-label="4 نجوم">★</button>
+              <button type="button" class="star-btn" data-star="5" aria-label="5 نجوم">★</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="revName" class="form-label">الاسم</label>
+            <input id="revName" type="text" required placeholder="مثال: أ. طارق محمود" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="revCompany" class="form-label">اسم الشركة أو المحافظة (اختياري)</label>
+            <input id="revCompany" type="text" placeholder="مثال: توزيع الجيزة" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="revComment" class="form-label">رأيك في المنتج والخدمة</label>
+            <textarea id="revComment" rows="3" required placeholder="اكتب تقييمك هنا..." class="form-control" style="resize: vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn btn-dark" style="width: 100%;">إرسال التقييم</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Customer Service & Direct WhatsApp Support Banner -->
+    <section class="support-banner-card" aria-label="خدمة العملاء والتواصل المباشر">
+      <div style="max-width: 660px;">
+        <span class="badge" style="background: rgba(255,255,255,0.16); color: #fff; margin-bottom: 8px;">خدمة العملاء • دعم فوري</span>
+        <h3 style="margin: 0; font-size: 21px; font-weight: 800;">خدمة عملاء شركة فوكو (VOCO) تحت أمركم</h3>
+        <p id="supportBannerGreeting" style="margin: 6px 0 0; font-size: 13.5px; color: rgba(255,255,255,0.88);">
+          خدمة العملاء تحت أمركم على مدار الساعة لاستفسارات الجملة والتصدير وتوريد الخامات.
+        </p>
+        <p style="margin: 8px 0 0; font-size: 14px; font-weight: 700;">
+          هاتف وواتساب المبيعات: <span id="supportBannerPhone" class="tabular-nums" dir="ltr">+20 114 555 4163</span>
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a id="supportBannerWaBtn" href="https://wa.me/201145554163" target="_blank" rel="noopener noreferrer" class="btn" style="background: #25D366; color: #fff; padding: 12px 20px;">
+          <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+          <span>راسلنا عبر واتساب الآن</span>
+        </a>
+        <a href="products.html" class="btn btn-glass" style="padding: 12px 18px;">تقديم طلب شراء</a>
+      </div>
     </section>
   </div>
 
@@ -191,12 +246,12 @@
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label for="quickQtyInput" class="form-label">الكمية الواردة (حسب وحدة الصنف)</label>
+            <label for="quickQtyInput" class="form-label">الكمية الواردة</label>
             <input id="quickQtyInput" type="number" step="0.1" min="0.1" value="5" required class="form-control tabular-nums">
           </div>
           <div class="form-group">
             <label for="quickDateInput" class="form-label">تاريخ الاستلام</label>
-            <input id="quickDateInput" type="date" required class="form-control tabular-nums">
+            <input id="quickDateInput" type="date" dir="ltr" required class="form-control tabular-nums">
           </div>
         </div>
         <div class="form-group">

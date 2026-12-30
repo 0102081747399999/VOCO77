@@ -1,15 +1,17 @@
-// FOCO ERP — Firebase Firestore & Storage Data Service Layer
-// Syncs all raw materials, wafer products, B2B orders, ledger movements, and custom images in real time.
+// VOCO ERP — Firebase Firestore, Storage & Admin Auth Data Service Layer
+// Syncs raw materials, wafer products, B2B orders, ledger, customer reviews, branding, and images in real time.
 
-import { db, storage } from "./firebase-config.js";
+import { db, storage, auth } from "./firebase-config.js";
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   onSnapshot,
   setDoc,
   addDoc,
   updateDoc,
+  deleteDoc,
   writeBatch,
   query,
   orderBy,
@@ -21,14 +23,24 @@ import {
   getDownloadURL
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
 import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updatePassword,
+  updateEmail
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
   DEFAULT_BRANDING,
   INITIAL_RAW_MATERIALS,
   INITIAL_WAFER_PRODUCTS,
   INITIAL_ORDERS,
-  INITIAL_LEDGER
+  INITIAL_LEDGER,
+  INITIAL_REVIEWS
 } from "./seed-data.js";
 
-const CACHE_KEY = "foco_erp_cache_v1";
+const CACHE_KEY = "voco_erp_cache_v2";
+const SESSION_ADMIN_KEY = "voco_admin_session_v2";
 
 function loadCache() {
   try {
@@ -39,16 +51,17 @@ function loadCache() {
   }
 }
 
-function saveCache(snapshotState) {
+function saveCache(s) {
   try {
     localStorage.setItem(
       CACHE_KEY,
       JSON.stringify({
-        rawMaterials: snapshotState.rawMaterials,
-        waferProducts: snapshotState.waferProducts,
-        orders: snapshotState.orders,
-        ledger: snapshotState.ledger,
-        branding: snapshotState.branding
+        rawMaterials: s.rawMaterials,
+        waferProducts: s.waferProducts,
+        orders: s.orders,
+        ledger: s.ledger,
+        reviews: s.reviews,
+        branding: s.branding
       })
     );
   } catch {
@@ -56,17 +69,65 @@ function saveCache(snapshotState) {
   }
 }
 
+function loadAdminSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_ADMIN_KEY) || localStorage.getItem(SESSION_ADMIN_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAdminSession(sessionObj) {
+  try {
+    if (sessionObj) {
+      localStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify(sessionObj));
+    } else {
+      localStorage.removeItem(SESSION_ADMIN_KEY);
+      sessionStorage.removeItem(SESSION_ADMIN_KEY);
+    }
+  } catch {
+    // Ignore
+  }
+}
+
+async function sha256Hex(str) {
+  const buf = new TextEncoder().encode(str);
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function normalizeBranding(b) {
+  const merged = { ...DEFAULT_BRANDING, ...(b || {}) };
+  if (!merged.brandEn || merged.brandEn.toUpperCase() === "FOCO") {
+    merged.brandEn = "VOCO";
+  }
+  if (typeof merged.whatsappMessage === "string" && merged.whatsappMessage.includes("FOCO")) {
+    merged.whatsappMessage = merged.whatsappMessage.replace(/FOCO/g, "VOCO");
+  }
+  return merged;
+}
+
 const cached = loadCache();
+const savedSession = loadAdminSession();
 
 export const store = {
   rawMaterials: cached?.rawMaterials || structuredClone(INITIAL_RAW_MATERIALS),
   waferProducts: cached?.waferProducts || structuredClone(INITIAL_WAFER_PRODUCTS),
   orders: cached?.orders || structuredClone(INITIAL_ORDERS),
   ledger: cached?.ledger || structuredClone(INITIAL_LEDGER),
-  branding: cached?.branding || structuredClone(DEFAULT_BRANDING),
-  connectionStatus: "connecting", // 'connecting' | 'connected' | 'offline'
+  reviews: cached?.reviews || structuredClone(INITIAL_REVIEWS),
+  branding: normalizeBranding(cached?.branding),
+  connectionStatus: "connecting",
   connectionMessage: "جاري الاتصال بـ Firebase...",
-  initialized: false
+  initialized: false,
+  // Admin auth state
+  adminConfigured: null, // null = checking, true = account exists, false = first-time setup
+  isAdmin: Boolean(savedSession?.loggedIn),
+  adminEmail: savedSession?.email || "",
+  adminMode: savedSession?.mode || "" // 'firebase-auth' | 'firestore-hash'
 };
 
 const listeners = new Set();
@@ -90,10 +151,7 @@ function notify() {
 
 function getTodayISO() {
   const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
 function computeSubQty(qty, unit, bagWeightKg) {
@@ -114,33 +172,60 @@ function computeSubQty(qty, unit, bagWeightKg) {
 
 async function seedFirestoreIfEmpty() {
   try {
-    const matSnap = await getDocs(collection(db, "raw_materials"));
-    if (!matSnap.empty) return;
+    const [matSnap, revSnap, brandSnap] = await Promise.all([
+      getDocs(collection(db, "raw_materials")),
+      getDocs(collection(db, "reviews")),
+      getDoc(doc(db, "site_settings", "branding"))
+    ]);
 
     const batch = writeBatch(db);
-    INITIAL_RAW_MATERIALS.forEach((item, idx) => {
-      batch.set(doc(db, "raw_materials", item.id), { ...item, sortOrder: idx });
-    });
-    INITIAL_WAFER_PRODUCTS.forEach((prod, idx) => {
-      batch.set(doc(db, "wafer_products", prod.id), { ...prod, sortOrder: idx });
-    });
-    INITIAL_ORDERS.forEach((ord) => {
-      batch.set(doc(db, "orders", ord.id), ord);
-    });
-    INITIAL_LEDGER.forEach((entry) => {
-      batch.set(doc(db, "ledger", entry.id), entry);
-    });
-    batch.set(doc(db, "site_settings", "branding"), DEFAULT_BRANDING);
+    let dirty = false;
 
-    await batch.commit();
-  } catch (err) {
-    console.warn("Firestore seed skipped or failed:", err?.message || err);
-    if (err?.code === "permission-denied") {
-      store.connectionStatus = "offline";
-      store.connectionMessage = "يرجى تفعيل صلاحيات Firestore Rules — يعمل الآن بالكاش المحلي";
-      notify();
+    if (matSnap.empty) {
+      INITIAL_RAW_MATERIALS.forEach((item, idx) => {
+        batch.set(doc(db, "raw_materials", item.id), { ...item, sortOrder: idx });
+      });
+      INITIAL_WAFER_PRODUCTS.forEach((prod, idx) => {
+        batch.set(doc(db, "wafer_products", prod.id), { ...prod, sortOrder: idx });
+      });
+      INITIAL_ORDERS.forEach((ord) => {
+        batch.set(doc(db, "orders", ord.id), ord);
+      });
+      INITIAL_LEDGER.forEach((entry) => {
+        batch.set(doc(db, "ledger", entry.id), entry);
+      });
+      dirty = true;
     }
+
+    if (revSnap.empty) {
+      INITIAL_REVIEWS.forEach((rev) => {
+        batch.set(doc(db, "reviews", rev.id), rev);
+      });
+      dirty = true;
+    }
+
+    if (!brandSnap.exists()) {
+      batch.set(doc(db, "site_settings", "branding"), DEFAULT_BRANDING);
+      dirty = true;
+    } else if (brandSnap.data()?.brandEn === "FOCO") {
+      batch.set(doc(db, "site_settings", "branding"), { brandEn: "VOCO" }, { merge: true });
+      dirty = true;
+    }
+
+    if (dirty) await batch.commit();
+  } catch (err) {
+    console.warn("Firestore seed check warning:", err?.message || err);
   }
+}
+
+async function checkAdminConfigured() {
+  try {
+    const snap = await getDoc(doc(db, "site_settings", "admin_auth"));
+    store.adminConfigured = snap.exists() && Boolean(snap.data()?.email);
+  } catch {
+    store.adminConfigured = store.adminConfigured ?? false;
+  }
+  notify();
 }
 
 let started = false;
@@ -150,8 +235,18 @@ export async function initDataService() {
 
   notify();
 
-  // Seed database on first run if empty
-  await seedFirestoreIfEmpty();
+  // Track Firebase Auth user session if enabled
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      store.isAdmin = true;
+      store.adminEmail = user.email || "";
+      store.adminMode = "firebase-auth";
+      saveAdminSession({ loggedIn: true, email: store.adminEmail, mode: "firebase-auth" });
+      notify();
+    }
+  });
+
+  await Promise.all([seedFirestoreIfEmpty(), checkAdminConfigured()]);
 
   const handleSnapError = (err) => {
     console.warn("Firestore snapshot warning:", err?.code, err?.message);
@@ -163,7 +258,7 @@ export async function initDataService() {
     notify();
   };
 
-  // 1. Raw Materials real-time listener
+  // 1. Raw Materials
   onSnapshot(
     collection(db, "raw_materials"),
     (snap) => {
@@ -180,7 +275,7 @@ export async function initDataService() {
     handleSnapError
   );
 
-  // 2. Wafer Products real-time listener
+  // 2. Wafer Products
   onSnapshot(
     collection(db, "wafer_products"),
     (snap) => {
@@ -196,19 +291,29 @@ export async function initDataService() {
     handleSnapError
   );
 
-  // 3. Orders real-time listener
+  // 3. Orders (live real-time incoming alerts!)
+  let ordersFirstLoad = true;
   onSnapshot(
     query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(100)),
     (snap) => {
       if (!snap.empty) {
         store.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       }
+      if (!ordersFirstLoad) {
+        snap.docChanges().forEach((change) => {
+          if (change.type === "added") {
+            const ord = change.doc.data();
+            window.dispatchEvent(new CustomEvent("voco:new-order", { detail: ord }));
+          }
+        });
+      }
+      ordersFirstLoad = false;
       notify();
     },
     handleSnapError
   );
 
-  // 4. Accounting Ledger real-time listener
+  // 4. Ledger
   onSnapshot(
     query(collection(db, "ledger"), orderBy("createdAt", "desc"), limit(200)),
     (snap) => {
@@ -220,21 +325,184 @@ export async function initDataService() {
     handleSnapError
   );
 
-  // 5. Site Branding & Hero Banner real-time listener
+  // 5. Customer Reviews
+  onSnapshot(
+    query(collection(db, "reviews"), orderBy("createdAt", "desc"), limit(100)),
+    (snap) => {
+      if (!snap.empty) {
+        store.reviews = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+      notify();
+    },
+    handleSnapError
+  );
+
+  // 6. Branding / Site Settings
   onSnapshot(
     doc(db, "site_settings", "branding"),
     (snap) => {
       if (snap.exists()) {
-        store.branding = { ...DEFAULT_BRANDING, ...snap.data() };
+        store.branding = normalizeBranding(snap.data());
         notify();
       }
     },
     handleSnapError
   );
+
+  // 7. Admin config existence
+  onSnapshot(
+    doc(db, "site_settings", "admin_auth"),
+    (snap) => {
+      store.adminConfigured = snap.exists() && Boolean(snap.data()?.email);
+      notify();
+    },
+    () => {}
+  );
 }
 
 // ==========================================================================
-// Write Operations (Firestore + Immediate Local Reactivity)
+// Admin Authentication (Firebase Auth + Automatic Firestore Salted Hash Fallback)
+// Lets the owner set their own email & password directly inside the dashboard!
+// ==========================================================================
+
+export async function setupAdminAccount({ email, password }) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPass = String(password || "");
+  if (!cleanEmail.includes("@")) throw new Error("يرجى إدخال بريد إلكتروني صحيح");
+  if (cleanPass.length < 6) throw new Error("كلمة السر يجب ألا تقل عن 6 أحرف أو أرقام");
+
+  const salt = `voco_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const passwordHash = await sha256Hex(`${salt}:${cleanPass}`);
+
+  let mode = "firestore-hash";
+  try {
+    await createUserWithEmailAndPassword(auth, cleanEmail, cleanPass);
+    mode = "firebase-auth";
+  } catch (err) {
+    // If Firebase Auth Email/Password provider isn't enabled yet in Console, fallback gracefully
+    if (err?.code === "auth/email-already-in-use") {
+      try {
+        await signInWithEmailAndPassword(auth, cleanEmail, cleanPass);
+        mode = "firebase-auth";
+      } catch {
+        // Proceed with Firestore credential record check
+      }
+    }
+  }
+
+  await setDoc(doc(db, "site_settings", "admin_auth"), {
+    email: cleanEmail,
+    salt,
+    passwordHash,
+    mode,
+    updatedAt: Date.now()
+  });
+
+  store.adminConfigured = true;
+  store.isAdmin = true;
+  store.adminEmail = cleanEmail;
+  store.adminMode = mode;
+  saveAdminSession({ loggedIn: true, email: cleanEmail, mode });
+  notify();
+  return { email: cleanEmail, mode };
+}
+
+export async function loginAdmin({ email, password }) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanPass = String(password || "");
+  if (!cleanEmail || !cleanPass) throw new Error("يرجى إدخال البريد الإلكتروني وكلمة السر");
+
+  // Try Firebase Auth first
+  try {
+    await signInWithEmailAndPassword(auth, cleanEmail, cleanPass);
+    store.isAdmin = true;
+    store.adminEmail = cleanEmail;
+    store.adminMode = "firebase-auth";
+    saveAdminSession({ loggedIn: true, email: cleanEmail, mode: "firebase-auth" });
+    notify();
+    return { email: cleanEmail, mode: "firebase-auth" };
+  } catch {
+    // Fallback to Firestore salted hash verification
+  }
+
+  const snap = await getDoc(doc(db, "site_settings", "admin_auth"));
+  if (!snap.exists()) {
+    throw new Error("لم يتم إعداد حساب المدير بعد — اضغط تبويب (إعداد حساب المدير لأول مرة)");
+  }
+  const data = snap.data();
+  const candidateHash = await sha256Hex(`${data.salt}:${cleanPass}`);
+  if (cleanEmail !== String(data.email || "").toLowerCase() || candidateHash !== data.passwordHash) {
+    throw new Error("البريد الإلكتروني أو كلمة السر غير صحيحة");
+  }
+
+  store.isAdmin = true;
+  store.adminEmail = cleanEmail;
+  store.adminMode = "firestore-hash";
+  saveAdminSession({ loggedIn: true, email: cleanEmail, mode: "firestore-hash" });
+  notify();
+  return { email: cleanEmail, mode: "firestore-hash" };
+}
+
+export async function logoutAdmin() {
+  try {
+    await signOut(auth);
+  } catch {
+    // Ignore
+  }
+  store.isAdmin = false;
+  store.adminEmail = "";
+  store.adminMode = "";
+  saveAdminSession(null);
+  notify();
+}
+
+export async function updateAdminCredentials({ newEmail, newPassword }) {
+  if (!store.isAdmin) throw new Error("يجب تسجيل الدخول أولاً");
+  const cleanEmail = String(newEmail || store.adminEmail).trim().toLowerCase();
+  const cleanPass = String(newPassword || "");
+  if (!cleanEmail.includes("@")) throw new Error("يرجى إدخال بريد إلكتروني صحيح");
+  if (cleanPass && cleanPass.length < 6) throw new Error("كلمة السر الجديدة يجب ألا تقل عن 6 أحرف");
+
+  const payload = { email: cleanEmail, updatedAt: Date.now() };
+  if (cleanPass) {
+    const salt = `voco_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    payload.salt = salt;
+    payload.passwordHash = await sha256Hex(`${salt}:${cleanPass}`);
+  }
+
+  if (auth.currentUser) {
+    try {
+      if (cleanEmail !== auth.currentUser.email) await updateEmail(auth.currentUser, cleanEmail);
+      if (cleanPass) await updatePassword(auth.currentUser, cleanPass);
+    } catch {
+      // Recent login required or auth disabled; Firestore hash still updates cleanly
+    }
+  }
+
+  await setDoc(doc(db, "site_settings", "admin_auth"), payload, { merge: true });
+  store.adminEmail = cleanEmail;
+  saveAdminSession({ loggedIn: true, email: cleanEmail, mode: store.adminMode || "firestore-hash" });
+  notify();
+}
+
+// ==========================================================================
+// Branding & Site Settings Write
+// ==========================================================================
+
+export async function saveBrandingSettings(partial) {
+  const next = normalizeBranding({ ...store.branding, ...partial });
+  store.branding = next;
+  notify();
+  try {
+    await setDoc(doc(db, "site_settings", "branding"), next, { merge: true });
+  } catch (err) {
+    console.warn("Branding saved locally:", err?.message);
+  }
+  return next;
+}
+
+// ==========================================================================
+// Raw Materials CRUD & Movements
 // ==========================================================================
 
 export async function recordMaterialMovement({ materialId, opType, qty, partner, date }) {
@@ -251,13 +519,10 @@ export async function recordMaterialMovement({ materialId, opType, qty, partner,
       : Math.max(0, +(Number(mat.qty) - delta).toFixed(2));
   const nextSubQty = computeSubQty(nextQty, mat.unit, mat.bagWeightKg);
 
-  // Optimistic local update
   mat.qty = nextQty;
   mat.subQty = nextSubQty;
   mat.date = entryDate;
-  if (opType === "incoming" && partner) {
-    mat.supplier = partner;
-  }
+  if (opType === "incoming" && partner) mat.supplier = partner;
 
   const ledgerItem = {
     date: entryDate,
@@ -334,6 +599,44 @@ export async function saveMaterialSettings(payload) {
   return docData;
 }
 
+export async function deleteMaterial(matId) {
+  store.rawMaterials = store.rawMaterials.filter((m) => m.id !== matId);
+  notify();
+  try {
+    await deleteDoc(doc(db, "raw_materials", matId));
+  } catch (err) {
+    console.warn("Delete material local only:", err?.message);
+  }
+}
+
+// ==========================================================================
+// Wafer Products & B2B Orders
+// ==========================================================================
+
+export async function saveWaferProduct(payload) {
+  const prod = store.waferProducts.find((p) => p.id === payload.id);
+  if (!prod) return;
+  const updated = {
+    ...prod,
+    name: payload.name.trim(),
+    subtitle: payload.subtitle.trim(),
+    specs: payload.specs.trim(),
+    stock: Number(payload.stock) || 0
+  };
+  Object.assign(prod, updated);
+  notify();
+  try {
+    await updateDoc(doc(db, "wafer_products", prod.id), {
+      name: updated.name,
+      subtitle: updated.subtitle,
+      specs: updated.specs,
+      stock: updated.stock
+    });
+  } catch (err) {
+    console.warn("Product update local only:", err?.message);
+  }
+}
+
 export async function recordWaferProduction({ productId, qty, lineName, date }) {
   const prod = store.waferProducts.find((p) => p.id === productId);
   if (!prod) throw new Error("لم يتم العثور على خط الإنتاج");
@@ -379,7 +682,7 @@ export async function submitB2BOrder({ flavor, qty, dest, client, phone, notes }
   if (!cartons || cartons <= 0) throw new Error("يرجى إدخال كمية صالحة بالكرتونة");
 
   const today = getTodayISO();
-  const orderNum = 885 + store.orders.length;
+  const orderNum = 885 + Math.floor(Math.random() * 90 + store.orders.length);
   const code = `ORD-${today.slice(0, 4)}-${orderNum}`;
   const isExport = dest.includes("تصدير");
 
@@ -396,7 +699,6 @@ export async function submitB2BOrder({ flavor, qty, dest, client, phone, notes }
     createdAt: Date.now()
   };
 
-  // Deduct stock from matching wafer product(s)
   const stockUpdates = [];
   if (flavor.includes("تشكيلة")) {
     const share = Math.round(cartons / store.waferProducts.length);
@@ -466,8 +768,56 @@ export async function updateOrderStatus(orderId, newStatus) {
   }
 }
 
-// Helper: compress image file to clean JPEG Data URL (<350 KB) for Firestore fallback
-function compressImageToDataUrl(file, maxWidth = 960, quality = 0.78) {
+export async function deleteOrder(orderId) {
+  store.orders = store.orders.filter((o) => o.id !== orderId && o.code !== orderId);
+  notify();
+  try {
+    await deleteDoc(doc(db, "orders", orderId));
+  } catch (err) {
+    console.warn("Delete order local only:", err?.message);
+  }
+}
+
+// ==========================================================================
+// Customer Reviews & Ratings
+// ==========================================================================
+
+export async function submitCustomerReview({ name, company, rating, comment }) {
+  const id = `REV-${Date.now()}`;
+  const review = {
+    id,
+    name: name.trim(),
+    company: (company || "عميل VOCO").trim(),
+    rating: Math.max(1, Math.min(5, Number(rating) || 5)),
+    comment: comment.trim(),
+    date: getTodayISO(),
+    createdAt: Date.now()
+  };
+  store.reviews.unshift(review);
+  notify();
+  try {
+    await setDoc(doc(db, "reviews", id), review);
+  } catch (err) {
+    console.warn("Review saved locally:", err?.message);
+  }
+  return review;
+}
+
+export async function deleteCustomerReview(reviewId) {
+  store.reviews = store.reviews.filter((r) => r.id !== reviewId);
+  notify();
+  try {
+    await deleteDoc(doc(db, "reviews", reviewId));
+  } catch (err) {
+    console.warn("Delete review local only:", err?.message);
+  }
+}
+
+// ==========================================================================
+// Image Upload & Persistence (Hero Banner, Global Blur BG, Products, Materials)
+// ==========================================================================
+
+function compressImageToDataUrl(file, maxWidth = 1100, quality = 0.78) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -492,9 +842,8 @@ function compressImageToDataUrl(file, maxWidth = 960, quality = 0.78) {
 export async function uploadAndSaveImage({ imgKey, file }) {
   let finalUrl = "";
 
-  // Attempt Firebase Storage upload first
   try {
-    const storageRef = ref(storage, `foco-media/${imgKey}_${Date.now()}.jpg`);
+    const storageRef = ref(storage, `voco-media/${imgKey}_${Date.now()}.jpg`);
     const uploadPromise = uploadBytes(storageRef, file);
     const timeoutPromise = new Promise((_, rej) =>
       setTimeout(() => rej(new Error("Storage upload timeout")), 6000)
@@ -502,19 +851,16 @@ export async function uploadAndSaveImage({ imgKey, file }) {
     const snap = await Promise.race([uploadPromise, timeoutPromise]);
     finalUrl = await getDownloadURL(snap.ref);
   } catch {
-    // Fallback to compressed Data URL saved straight into Firestore
     finalUrl = await compressImageToDataUrl(file);
   }
 
-  // Persist URL to the corresponding Firestore document & local state
   if (imgKey === "hero_banner") {
-    store.branding.heroBannerUrl = finalUrl;
-    notify();
-    try {
-      await setDoc(doc(db, "site_settings", "branding"), { heroBannerUrl: finalUrl }, { merge: true });
-    } catch (err) {
-      console.warn("Hero banner saved locally:", err?.message);
-    }
+    await saveBrandingSettings({ heroBannerUrl: finalUrl });
+    return finalUrl;
+  }
+
+  if (imgKey === "bg_blur") {
+    await saveBrandingSettings({ bgBlurUrl: finalUrl });
     return finalUrl;
   }
 

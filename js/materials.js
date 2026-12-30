@@ -1,6 +1,6 @@
-// FOCO ERP — Raw Materials Inventory & Incoming Ledger Controller (materials.html)
-import { mountLayout, escapeHtml, showToast, getTodayISO } from "./layout.js";
-import { subscribe, recordMaterialMovement, saveMaterialSettings } from "./firebase-service.js";
+// VOCO ERP — Raw Materials Inventory & Incoming Ledger Controller (materials.html)
+import { mountLayout, escapeHtml, showToast, getTodayISO, openAdminAuthModal } from "./layout.js";
+import { subscribe, store, recordMaterialMovement, saveMaterialSettings, deleteMaterial } from "./firebase-service.js";
 
 let activeFilter = "all";
 let searchQuery = "";
@@ -42,7 +42,6 @@ function renderMaterials() {
     `;
   }
 
-  // Update pill counts
   document.querySelectorAll(".mat-filter-btn").forEach((btn) => {
     const cat = btn.getAttribute("data-cat");
     const count = cat === "all" ? all.length : all.filter((m) => m.cat === cat).length;
@@ -77,7 +76,7 @@ function renderMaterials() {
         <article class="card material-card">
           <div class="img-editable-wrap">
             <img data-img-key="${escapeHtml(m.imgKey)}" src="${escapeHtml(m.imgUrl)}" alt="${escapeHtml(m.name)}" loading="lazy">
-            <button type="button" class="edit-img-btn hover-reveal" data-edit-img="${escapeHtml(m.imgKey)}">
+            <button type="button" class="edit-img-btn admin-only" data-edit-img="${escapeHtml(m.imgKey)}">
               <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">photo_camera</span>
               <span>تغيير الصورة</span>
             </button>
@@ -88,7 +87,7 @@ function renderMaterials() {
             <div>
               <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
                 <h3 class="material-title">${escapeHtml(m.name)}</h3>
-                <button type="button" class="modal-close-btn" title="تعديل بيانات الخامة" data-edit-mat="${escapeHtml(m.id)}">
+                <button type="button" class="modal-close-btn admin-only" title="تعديل بيانات الخامة" data-edit-mat="${escapeHtml(m.id)}">
                   <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">settings</span>
                 </button>
               </div>
@@ -110,10 +109,10 @@ function renderMaterials() {
 
             <div class="material-alert-row">
               <span>حد التنبيه الأدنى: <strong class="tabular-nums" style="color: var(--charcoal);">${minNum} ${escapeHtml(m.unit)}</strong></span>
-              <span class="badge badge-neutral" style="font-size: 11px;">${escapeHtml(CATEGORY_LABELS[m.cat] || m.cat)}</span>
+              <span class="badge badge-navy" style="font-size: 11px;">${escapeHtml(CATEGORY_LABELS[m.cat] || m.cat)}</span>
             </div>
 
-            <div class="material-actions">
+            <div class="material-actions admin-only">
               <button type="button" class="btn btn-primary" data-stock-op="incoming" data-mat-id="${escapeHtml(m.id)}">
                 تسجيل وارد جديد
               </button>
@@ -133,7 +132,6 @@ subscribe((state) => {
   renderMaterials();
 });
 
-// Category filter buttons
 document.querySelectorAll(".mat-filter-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     activeFilter = btn.getAttribute("data-cat");
@@ -147,6 +145,10 @@ const stockModal = document.getElementById("stockModal");
 const stockForm = document.getElementById("stockForm");
 
 function openStockModal(opType, matId) {
+  if (!store.isAdmin) {
+    openAdminAuthModal();
+    return;
+  }
   if (!latestState) return;
   const sel = document.getElementById("stockMatSelect");
   sel.innerHTML = latestState.rawMaterials
@@ -172,27 +174,31 @@ document.getElementById("cancelStockModalBtn")?.addEventListener("click", () => 
 
 stockForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const opType = document.getElementById("stockOpType").value;
-  const materialId = document.getElementById("stockMatSelect").value;
-  const qty = parseFloat(document.getElementById("stockQtyInput").value);
-  const partner = document.getElementById("stockPartnerInput").value.trim();
-  const date = document.getElementById("stockDateInput").value;
-
   try {
-    await recordMaterialMovement({ materialId, opType, qty, partner, date });
+    await recordMaterialMovement({
+      materialId: document.getElementById("stockMatSelect").value,
+      opType: document.getElementById("stockOpType").value,
+      qty: parseFloat(document.getElementById("stockQtyInput").value),
+      partner: document.getElementById("stockPartnerInput").value.trim(),
+      date: document.getElementById("stockDateInput").value
+    });
     stockModal.close();
     stockForm.reset();
-    showToast(opType === "incoming" ? "تم تسجيل الوارد وتحديث المخزون في Firebase" : "تم صرف الخامة للإنتاج وحفظ القيد");
+    showToast("تم تحديث رصيد الخامة وتسجيل القيد في Firebase بنجاح");
   } catch (err) {
     showToast(err.message || "تعذر حفظ الحركة");
   }
 });
 
-// Edit / Add Raw Material Settings Modal
+// Add / Edit Raw Material Settings Modal
 const matSettingsModal = document.getElementById("matSettingsModal");
 const matSettingsForm = document.getElementById("matSettingsForm");
 
 function openSettingsModal(matId = "") {
+  if (!store.isAdmin) {
+    openAdminAuthModal();
+    return;
+  }
   const mat = matId && latestState ? latestState.rawMaterials.find((m) => m.id === matId) : null;
   document.getElementById("matSettingsTitle").textContent = mat ? "تعديل بيانات الخامة" : "إضافة خامة جديدة";
   document.getElementById("setMatId").value = mat?.id || "";
@@ -204,6 +210,7 @@ function openSettingsModal(matId = "") {
   document.getElementById("setMatWeightLabel").value = mat?.unitWeight || "50 كجم / شكارة";
   document.getElementById("setMatBagKg").value = mat?.bagWeightKg ?? 50;
   document.getElementById("setMatSupplier").value = mat?.supplier || "";
+
   const imgRow = document.getElementById("setMatImgRow");
   const imgBtn = document.getElementById("setMatChangeImgBtn");
   if (imgRow && imgBtn) {
@@ -214,12 +221,23 @@ function openSettingsModal(matId = "") {
       imgRow.style.display = "none";
     }
   }
+  const delBtn = document.getElementById("deleteMatBtn");
+  if (delBtn) delBtn.hidden = !mat;
+
   matSettingsModal.showModal();
 }
 
 document.getElementById("openAddMaterialBtn")?.addEventListener("click", () => openSettingsModal(""));
 document.getElementById("closeSettingsModalBtn")?.addEventListener("click", () => matSettingsModal.close());
 document.getElementById("cancelSettingsModalBtn")?.addEventListener("click", () => matSettingsModal.close());
+
+document.getElementById("deleteMatBtn")?.addEventListener("click", async () => {
+  const id = document.getElementById("setMatId").value;
+  if (!id) return;
+  await deleteMaterial(id);
+  matSettingsModal.close();
+  showToast("تم حذف الخامة من المخزن");
+});
 
 matSettingsForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -242,7 +260,6 @@ matSettingsForm?.addEventListener("submit", async (e) => {
   }
 });
 
-// Delegated click handler on materials grid
 document.getElementById("materialsGrid")?.addEventListener("click", (e) => {
   const stockBtn = e.target.closest("[data-stock-op]");
   if (stockBtn) {

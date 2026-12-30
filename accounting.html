@@ -2,16 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FOCO ERP — الحسابات وسجل الحركة | شركة فوكو للصناعات الغذائية</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VOCO ERP — الحسابات وسجل الحركة | شركة فوكو للصناعات الغذائية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700;800&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 20px;">
+  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 18px;">
     <section class="section-header no-print">
       <div>
         <h2 class="section-title">دفتر القيود وسجل الوارد والمنصرف</h2>
@@ -30,14 +30,13 @@
       </div>
     </section>
 
-    <!-- Summary Strip -->
-    <section class="filter-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
       <div class="card card-pad" style="display: flex; align-items: center; justify-content: space-between;">
         <div>
           <span class="stat-caption">إجمالي القيود المعروضة</span>
           <strong id="accTotalOps" class="kpi-value" style="font-size: 22px;">0</strong>
         </div>
-        <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">list_alt</span></span>
+        <span class="kpi-icon blue"><span class="material-symbols-outlined" aria-hidden="true">list_alt</span></span>
       </div>
       <div class="card card-pad" style="display: flex; align-items: center; justify-content: space-between;">
         <div>
@@ -55,7 +54,6 @@
       </div>
     </section>
 
-    <!-- Filter Bar -->
     <section class="card card-pad filter-grid-5 no-print" aria-label="أدوات تصفية السجل">
       <div class="form-group">
         <label for="filterCategory" class="form-label">التصنيف</label>
@@ -92,7 +90,6 @@
       </div>
     </section>
 
-    <!-- Full Movement Table -->
     <section class="card table-card">
       <div class="table-scroll">
         <table class="data-table">

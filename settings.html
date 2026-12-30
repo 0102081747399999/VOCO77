@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VOCO ERP — إدارة الموقع وإعدادات المالك | شركة فوكو للصناعات الغذائية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700;800&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 20px;">
+    <!-- Locked State (shown when visitor isn't logged in as Admin) -->
+    <section id="settingsLockedGate" class="card card-pad" style="max-width: 560px; margin: 32px auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 24px;">
+      <span class="kpi-icon red" style="width: 58px; height: 58px; border-radius: 16px;">
+        <span class="material-symbols-outlined" style="font-size: 30px;" aria-hidden="true">lock</span>
+      </span>
+      <h2 style="margin: 0; font-size: 22px; font-weight: 800;">لوحة تحكم المالك — إدارة الموقع</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--text-muted); max-width: 440px;">
+        سجّل الدخول ببريدك الإلكتروني وكلمة السر الخاصة بك لتعديل اسم الموقع، الصور، خلفية البلور، رسائل الواتساب التلقائية، الخامات، المنتجات، ومتابعة الطلبات دون الرجوع لمبرمج.
+      </p>
+      <button type="button" id="unlockSettingsBtn" class="btn btn-primary" style="padding: 12px 26px;">
+        <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+        <span>تسجيل الدخول / إعداد حساب المدير</span>
+      </button>
+    </section>
+
+    <!-- Unlocked Admin Panel -->
+    <div id="settingsUnlockedPanel" hidden style="display: flex; flex-direction: column; gap: 20px;">
+      <section class="section-header">
+        <div>
+          <h2 class="section-title">مركز تحكم المالك — VOCO</h2>
+          <p class="section-desc">مسجل الدخول حالياً بحساب: <strong id="ownerLoggedEmail" dir="ltr"></strong> — أي تعديل يُحفظ فوراً في Firebase ويظهر لكل الزوار.</p>
+        </div>
+        <button type="button" id="settingsLogoutBtn" class="btn btn-outline">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">logout</span>
+          <span>تسجيل الخروج</span>
+        </button>
+      </section>
+
+      <!-- Visual Media Editors (Hero Banner + Blurred Global Background) -->
+      <section class="settings-grid">
+        <article class="card card-pad form-stack">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 class="chart-title">صورة بانر المصنع الرئيسية</h3>
+              <p class="chart-sub">تظهر أعلى لوحة التحكم الرئيسية</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-edit-img="hero_banner">
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">photo_camera</span>
+              <span>تغيير الصورة</span>
+            </button>
+          </div>
+          <div style="height: 180px; border-radius: 12px; overflow: hidden; border: 1px solid var(--slate-border);">
+            <img id="previewHeroBanner" data-img-key="hero_banner" src="assets/images/hero-factory.png" alt="معاينة البانر" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+        </article>
+
+        <article class="card card-pad form-stack">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h3 class="chart-title">صورة خلفية البلور العامة للموقع</h3>
+              <p class="chart-sub">تمتزج مع ألوان الأحمر والأبيض والأزرق خلف جميع الصفحات</p>
+            </div>
+            <button type="button" class="btn btn-dark btn-sm" data-edit-img="bg_blur">
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">wallpaper</span>
+              <span>تغيير الخلفية</span>
+            </button>
+          </div>
+          <div style="height: 180px; border-radius: 12px; overflow: hidden; border: 1px solid var(--slate-border); position: relative;">
+            <img id="previewBgBlur" data-img-key="bg_blur" src="assets/images/hero-factory.png" alt="معاينة خلفية البلور" style="width: 100%; height: 100%; object-fit: cover; filter: blur(6px) brightness(0.65);">
+          </div>
+        </article>
+      </section>
+
+      <!-- Branding & Site Copy + WhatsApp Settings -->
+      <section class="settings-grid">
+        <form id="brandingSettingsForm" class="card card-pad form-stack">
+          <h3 class="chart-title" style="border-bottom: 1px solid var(--slate-border); padding-bottom: 10px;">الهوية ونصوص الواجهة وحالة المصنع</h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="setBrandEn" class="form-label">اسم اللوجو الإنجليزي</label>
+              <input id="setBrandEn" type="text" dir="ltr" required class="form-control" value="VOCO">
+            </div>
+            <div class="form-group">
+              <label for="setLineStatus" class="form-label">حالة الخطوط</label>
+              <select id="setLineStatus" class="form-control">
+                <option value="نشط">نشط</option>
+                <option value="صيانة">صيانة</option>
+                <option value="وردية مسائية">وردية مسائية</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="setFactoryName" class="form-label">الاسم العربي أسفل اللوجو</label>
+            <input id="setFactoryName" type="text" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="setHeroTitle" class="form-label">العنوان الرئيسي في البانر</label>
+            <input id="setHeroTitle" type="text" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="setHeroDesc" class="form-label">الوصف أسفل العنوان</label>
+            <textarea id="setHeroDesc" rows="2" required class="form-control"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="setActiveLines" class="form-label">وصف خطوط التشغيل في القائمة</label>
+            <input id="setActiveLines" type="text" required class="form-control">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">حفظ بيانات الهوية والموقع</button>
+        </form>
+
+        <form id="whatsappSettingsForm" class="card card-pad form-stack">
+          <h3 class="chart-title" style="border-bottom: 1px solid var(--slate-border); padding-bottom: 10px;">إعدادات الواتساب وخدمة العملاء</h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="setWaNumber" class="form-label">رقم الواتساب (دولي بدون +)</label>
+              <input id="setWaNumber" type="text" dir="ltr" required class="form-control tabular-nums" placeholder="201145554163">
+            </div>
+            <div class="form-group">
+              <label for="setSupportPhone" class="form-label">الرقم الظاهر للعملاء</label>
+              <input id="setSupportPhone" type="text" dir="ltr" required class="form-control tabular-nums" placeholder="+20 114 555 4163">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="setSupportGreeting" class="form-label">رسالة الترحيب التلقائية في نافذة خدمة العملاء</label>
+            <textarea id="setSupportGreeting" rows="3" required class="form-control"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="setWaMsg" class="form-label">الرسالة التلقائية عند فتح محادثة واتساب</label>
+            <textarea id="setWaMsg" rows="3" required class="form-control"></textarea>
+          </div>
+          <button type="submit" class="btn btn-dark" style="width: 100%;">حفظ إعدادات الواتساب وخدمة العملاء</button>
+        </form>
+      </section>
+
+      <!-- Admin Credentials Update -->
+      <form id="adminCredsForm" class="card card-pad form-stack">
+        <h3 class="chart-title" style="border-bottom: 1px solid var(--slate-border); padding-bottom: 10px;">تغيير بريد المدير وكلمة السر</h3>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setCredEmail" class="form-label">البريد الإلكتروني الجديد</label>
+            <input id="setCredEmail" type="email" dir="ltr" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="setCredPass" class="form-label">كلمة السر الجديدة (اتركها فارغة إن لم ترغب بتغييرها)</label>
+            <input id="setCredPass" type="password" dir="ltr" minlength="6" placeholder="••••••••" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-outline" style="width: fit-content;">تحديث بيانات الدخول</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/settings.js"></script>
+</body>
+</html>
