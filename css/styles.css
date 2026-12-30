@@ -31,12 +31,12 @@
   --charcoal: #2B160C;
   --charcoal-secondary: #4A2511;
 
-  /* 75% Frosted Translucent Glass Surface Tokens */
-  --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.75) 0%, rgba(253, 248, 244, 0.65) 100%);
-  --glass-card-solid: rgba(255, 255, 255, 0.97);
-  --glass-header: rgba(255, 253, 250, 0.76);
-  --surface-low: rgba(255, 250, 246, 0.52);
-  --surface-high: rgba(243, 236, 230, 0.72);
+  /* 75–80% Frosted Translucent Glass Surface Tokens */
+  --glass-card: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(252, 246, 240, 0.50) 100%);
+  --glass-card-solid: rgba(255, 255, 255, 0.96);
+  --glass-header: rgba(255, 252, 249, 0.68);
+  --surface-low: rgba(255, 249, 244, 0.44);
+  --surface-high: rgba(243, 236, 230, 0.68);
   --pure-white: #FFFFFF;
   --slate-border: rgba(74, 37, 17, 0.11);
   --slate-border-strong: rgba(74, 37, 17, 0.22);
@@ -122,21 +122,21 @@ body {
   width: calc(100% + 48px);
   height: calc(100% + 48px);
   object-fit: cover;
-  filter: blur(22px) saturate(1.22) brightness(1.06);
+  filter: blur(20px) saturate(1.24) brightness(1.04);
   transform: scale(1.06);
-  opacity: 0.25;
+  opacity: 0.28;
 }
 
 .voco-bg-mesh {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(56% 52% at 88% 10%, rgba(74, 37, 17, 0.34) 0%, rgba(161, 98, 56, 0.16) 50%, transparent 100%),
-    radial-gradient(54% 48% at 12% 14%, rgba(29, 78, 216, 0.36) 0%, rgba(96, 165, 250, 0.16) 55%, transparent 100%),
-    radial-gradient(52% 46% at 50% 48%, rgba(217, 119, 6, 0.18) 0%, rgba(255, 248, 240, 0.60) 54%, transparent 100%),
-    radial-gradient(54% 52% at 16% 86%, rgba(200, 16, 46, 0.34) 0%, rgba(244, 63, 94, 0.14) 58%, transparent 100%),
-    radial-gradient(56% 54% at 84% 88%, rgba(66, 32, 14, 0.38) 0%, rgba(180, 108, 42, 0.18) 60%, transparent 100%),
-    linear-gradient(135deg, #FCF7F2 0%, #EFE2D6 36%, #E3ECFF 70%, #F7DFE4 100%);
+    radial-gradient(56% 52% at 88% 10%, rgba(74, 37, 17, 0.40) 0%, rgba(161, 98, 56, 0.18) 50%, transparent 100%),
+    radial-gradient(54% 48% at 12% 14%, rgba(29, 78, 216, 0.42) 0%, rgba(96, 165, 250, 0.18) 55%, transparent 100%),
+    radial-gradient(52% 46% at 50% 48%, rgba(217, 119, 6, 0.22) 0%, rgba(255, 248, 240, 0.56) 54%, transparent 100%),
+    radial-gradient(54% 52% at 16% 86%, rgba(200, 16, 46, 0.40) 0%, rgba(244, 63, 94, 0.16) 58%, transparent 100%),
+    radial-gradient(56% 54% at 84% 88%, rgba(66, 32, 14, 0.44) 0%, rgba(180, 108, 42, 0.20) 60%, transparent 100%),
+    linear-gradient(135deg, #FBF5EF 0%, #EBDDD0 36%, #DCE8FF 70%, #F5D7DE 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -256,12 +256,12 @@ body:not(.is-admin) .admin-only {
   flex-shrink: 0;
   background: linear-gradient(
     180deg,
-    rgba(255, 253, 250, 0.76) 0%,
-    rgba(248, 243, 238, 0.68) 52%,
-    rgba(240, 245, 255, 0.70) 100%
+    rgba(255, 253, 250, 0.66) 0%,
+    rgba(248, 242, 236, 0.58) 52%,
+    rgba(240, 245, 255, 0.60) 100%
   );
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(195%);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
   color: var(--voco-cocoa-deep);
   border-left: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
@@ -832,8 +832,8 @@ body:not(.is-admin) .admin-only {
   min-width: 0;
   max-width: 100%;
   background: var(--glass-card);
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(22px) saturate(200%);
+  -webkit-backdrop-filter: blur(22px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: var(--radius-card);
   box-shadow:
@@ -853,21 +853,62 @@ body:not(.is-admin) .admin-only {
   background: linear-gradient(90deg, #1D4ED8 0%, #C8102E 50%, #4A2511 100%);
   opacity: 0.85;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
 }
 
 .card::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 60%);
+  inset: -14px;
+  background-image: var(--card-bg-img, url('../assets/images/hero-factory.png'));
+  background-size: cover;
+  background-position: center;
+  filter: blur(8px) saturate(1.18) contrast(1.04);
+  opacity: var(--card-bg-opacity, 0.16);
+  -webkit-mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.62) 52%, rgba(0, 0, 0, 0.25) 100%);
+  mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.62) 52%, rgba(0, 0, 0, 0.25) 100%);
   pointer-events: none;
   z-index: 0;
+  transition: transform 320ms ease, opacity 240ms ease;
 }
 
 .card > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+}
+
+/* Contextual 80%-Mist Photographic Card Backdrops */
+.card-bg-factory { --card-bg-img: url('../assets/images/hero-factory.png'); }
+.card-bg-boxes { --card-bg-img: url('../assets/images/voco-boxes-showcase.jpg'); }
+.card-bg-raw { --card-bg-img: url('../assets/images/raw-flour-sugar.jpg'); }
+.card-bg-oils { --card-bg-img: url('../assets/images/raw-oils-ghee.jpg'); }
+.card-bg-flavors { --card-bg-img: url('../assets/images/raw-flavors-colors.jpg'); }
+.card-bg-choco { --card-bg-img: url('../assets/images/voco-box-chocolate.jpg'); }
+.card-bg-vanilla { --card-bg-img: url('../assets/images/voco-box-vanilla.jpg'); }
+.card-bg-berry { --card-bg-img: url('../assets/images/voco-box-strawberry.jpg'); }
+
+.kpi-card:nth-child(1) { --card-bg-img: url('../assets/images/raw-flour-sugar.jpg'); --card-bg-opacity: 0.17; }
+.kpi-card:nth-child(2) { --card-bg-img: url('../assets/images/raw-oils-ghee.jpg'); --card-bg-opacity: 0.17; }
+.kpi-card:nth-child(3) { --card-bg-img: url('../assets/images/hero-factory.png'); --card-bg-opacity: 0.18; }
+.kpi-card:nth-child(4) { --card-bg-img: url('../assets/images/voco-boxes-showcase.jpg'); --card-bg-opacity: 0.17; }
+.chart-card { --card-bg-opacity: 0.15; }
+.craft-pill:nth-child(1) { --card-bg-img: url('../assets/images/voco-box-chocolate.jpg'); --card-bg-opacity: 0.18; }
+.craft-pill:nth-child(2) { --card-bg-img: url('../assets/images/voco-boxes-showcase.jpg'); --card-bg-opacity: 0.18; }
+.craft-pill:nth-child(3) { --card-bg-img: url('../assets/images/hero-factory.png'); --card-bg-opacity: 0.18; }
+.craft-pill:nth-child(4) { --card-bg-img: url('../assets/images/raw-flavors-colors.jpg'); --card-bg-opacity: 0.18; }
+.table-card { --card-bg-opacity: 0.13; }
+.material-card { --card-bg-img: url('../assets/images/raw-flour-sugar.jpg'); --card-bg-opacity: 0.12; }
+.wafer-card,
+.wafer-mini-card { --card-bg-img: url('../assets/images/voco-boxes-showcase.jpg'); --card-bg-opacity: 0.13; }
+.erp-footer { --card-bg-img: url('../assets/images/hero-factory.png'); --card-bg-opacity: 0.16; }
+
+.kpi-card:hover::after,
+.craft-pill:hover::after,
+.wafer-mini-card:hover::after,
+.material-card:hover::after,
+.wafer-card:hover::after {
+  transform: scale(1.04);
+  opacity: calc(var(--card-bg-opacity, 0.16) + 0.04);
 }
 
 .card-pad {
@@ -875,19 +916,41 @@ body:not(.is-admin) .admin-only {
 }
 
 .section-header {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(250, 244, 238, 0.64) 100%);
-  backdrop-filter: blur(20px) saturate(185%);
-  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(250, 243, 236, 0.50) 100%);
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
   border: 1px solid rgba(255, 255, 255, 0.96);
   border-right: 4px solid var(--voco-cocoa);
   border-radius: var(--radius-card);
   padding: 16px 20px;
   box-shadow: 0 10px 26px rgba(43, 22, 12, 0.08);
+}
+
+.section-header::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  background-image: url('../assets/images/hero-factory.png');
+  background-size: cover;
+  background-position: center;
+  filter: blur(8px) saturate(1.16);
+  opacity: 0.15;
+  -webkit-mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.18) 100%);
+  mask-image: linear-gradient(115deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.18) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.section-header > * {
+  position: relative;
+  z-index: 2;
 }
 
 .section-title {
@@ -1383,9 +1446,9 @@ body:not(.is-admin) .admin-only {
 .review-card {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.70);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.86);
   border-radius: 12px;
   padding: 16px;
@@ -1426,9 +1489,9 @@ body:not(.is-admin) .admin-only {
 }
 
 .review-form-glass {
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 16px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.88);
@@ -1917,9 +1980,9 @@ dialog.mobile-drawer {
     gap: 8px 12px;
     padding: 13px 14px;
     border-radius: 13px;
-    background: rgba(255, 255, 255, 0.70);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.58);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid rgba(255, 255, 255, 0.85);
     box-shadow: 0 4px 14px rgba(43, 22, 12, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.94);
   }
@@ -2105,9 +2168,9 @@ dialog.mobile-drawer {
 }
 
 .cam-vault-card {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 13px;
   overflow: hidden;
@@ -2423,4 +2486,6 @@ dialog.mobile-drawer {
   body { background: #FFFFFF !important; }
   .erp-content { padding: 0; max-width: 100%; }
   .card { box-shadow: none; background: #fff; border-color: #D1D5DB; }
+  .card::after,
+  .section-header::after { display: none !important; }
 }
