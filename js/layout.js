@@ -158,7 +158,7 @@ export function mountLayout({
             <h2 class="hero-title" id="heroTitleText">${escapeHtml(store.branding.heroTitle)}</h2>
             <p class="hero-desc" id="heroDescText">${escapeHtml(store.branding.heroDesc)}</p>
             <div class="hero-cta-row">
-              <a href="products.html" class="btn btn-primary">
+              <a href="products.html" class="btn btn-hero-white">
                 <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">shopping_cart</span>
                 <span>اطلب كمية جملة / تصدير</span>
               </a>
@@ -173,7 +173,7 @@ export function mountLayout({
     `
     : "";
 
-  // Global blurred atmospheric background (Red + White + Deep Blue + Blurred Factory Photo)
+  // Global blurred atmospheric background (White + Sky/Royal Blue + Subtle Blurred Factory Photo)
   const bgLayer = document.createElement("div");
   bgLayer.className = "voco-bg-canvas";
   bgLayer.setAttribute("aria-hidden", "true");
@@ -197,7 +197,7 @@ export function mountLayout({
           </div>
           <div class="sidebar-brand-copy">
             <span class="sidebar-brand-title" id="sidebarFactoryName">${escapeHtml(store.branding.factoryName)}</span>
-            <span class="sidebar-brand-pill">البوابة الرسمية للإدارة والإنتاج</span>
+            <span class="sidebar-brand-pill">نظام المصنع والإنتاج • VOCO</span>
           </div>
         </a>
       </div>
@@ -223,7 +223,7 @@ export function mountLayout({
           <span>تصوير وارد / عربية / كشف</span>
         </button>
 
-        <button type="button" id="sidebarAuthBtn" class="btn btn-glass" style="width: 100%; justify-content: center;">
+        <button type="button" id="sidebarAuthBtn" class="btn btn-sidebar-outline" style="width: 100%; justify-content: center;">
           <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">lock</span>
           <span id="sidebarAuthLabel">دخول الإدارة</span>
         </button>
@@ -283,23 +283,23 @@ export function mountLayout({
 
     <!-- Mobile Slide-Over Drawer -->
     <dialog id="mobileDrawer" class="mobile-drawer" aria-label="قائمة الجوال">
-      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.16); margin-bottom: 14px; gap: 10px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid rgba(37, 99, 235, 0.16); margin-bottom: 12px; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
           <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="drawer-logo-img voco-logo-sync">
           <div class="sidebar-brand-copy" style="align-items: flex-start; text-align: right; min-width: 0;">
-            <span class="sidebar-brand-title" style="font-size: 13.5px;">${escapeHtml(store.branding.factoryName)}</span>
+            <span class="sidebar-brand-title" style="font-size: 13px;">${escapeHtml(store.branding.factoryName)}</span>
             <span class="sidebar-brand-pill">VOCO Official</span>
           </div>
         </div>
-        <button type="button" id="closeDrawerBtn" class="modal-close-btn" style="color: #fff;" aria-label="إغلاق القائمة">
+        <button type="button" id="closeDrawerBtn" class="modal-close-btn" aria-label="إغلاق القائمة">
           <span class="material-symbols-outlined" aria-hidden="true">close</span>
         </button>
       </div>
       <nav style="display: flex; flex-direction: column; gap: 6px;">
         ${buildNavLinks("nav-link")}
       </nav>
-      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 8px;">
-        <button type="button" class="btn btn-glass" data-open-camera="incoming" style="width: 100%;">
+      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(37, 99, 235, 0.16); display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="btn btn-sidebar-outline" data-open-camera="incoming" style="width: 100%;">
           <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
           <span>تصوير وارد / عربية / كشف</span>
         </button>
