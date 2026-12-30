@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOCO ERP — قسم الخامات والوارد | شركة فوكو للصناعات الغذائية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 20px;">
+    <section class="section-header">
+      <div>
+        <h2 class="section-title">جرد الخامات وسجل الوارد والمنصرف</h2>
+        <p class="section-desc">تشمل جميع الخامات الأساسية، الزيوت والسمنة والليسيسين، الأسانسات والنكهات، والألوان الصناعية مع إمكانية تعديل أي صورة وحفظها في Firebase.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="openAddMaterialBtn" class="btn btn-outline">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add</span>
+          <span>إضافة خامة جديدة</span>
+        </button>
+        <button type="button" id="openTopIncomingBtn" class="btn btn-primary">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add_circle</span>
+          <span>تسجيل وارد خامات</span>
+        </button>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+      <div class="filter-pills" role="tablist" aria-label="تصنيف الخامات">
+        <button type="button" class="pill-btn mat-filter-btn active" data-cat="all">الكل (15)</button>
+        <button type="button" class="pill-btn mat-filter-btn" data-cat="basic">خامات أساسية (5)</button>
+        <button type="button" class="pill-btn mat-filter-btn" data-cat="oils">زيوت وسمنة وليسيسين (4)</button>
+        <button type="button" class="pill-btn mat-filter-btn" data-cat="essences">الأسانسات والنكهات (3)</button>
+        <button type="button" class="pill-btn mat-filter-btn" data-cat="colors">الألوان الصناعية (3)</button>
+      </div>
+      <div id="materialsSummary" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+    </div>
+
+    <section id="materialsGrid" class="materials-grid" aria-label="قائمة خامات المصنع"></section>
+  </div>
+
+  <!-- Modal: Record Incoming / Outgoing Raw Material -->
+  <dialog id="stockModal" class="erp-modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="stockModalTitle" class="modal-title">تسجيل حركة مخزون</h2>
+        <p class="modal-desc">تحديث رصيد الخامة وتسجيل القيد في دفتر الحسابات عبر Firebase.</p>
+      </div>
+      <button type="button" id="closeStockModalBtn" class="modal-close-btn" aria-label="إغلاق">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <form id="stockForm">
+      <input type="hidden" id="stockOpType" value="incoming">
+      <div class="modal-body form-stack">
+        <div class="form-group">
+          <label for="stockMatSelect" class="form-label">الخامة</label>
+          <select id="stockMatSelect" class="form-control" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="stockQtyInput" class="form-label">الكمية (طن / كجم)</label>
+            <input id="stockQtyInput" type="number" step="0.1" min="0.1" value="5" required class="form-control tabular-nums">
+          </div>
+          <div class="form-group">
+            <label for="stockDateInput" class="form-label">تاريخ الحركة</label>
+            <input id="stockDateInput" type="date" required class="form-control tabular-nums">
+          </div>
+        </div>
+        <div class="form-group">
+          <label id="stockPartnerLabel" for="stockPartnerInput" class="form-label">اسم المورد</label>
+          <input id="stockPartnerInput" type="text" required class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelStockModalBtn" class="btn btn-outline">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ وتأكيد القيد</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Add / Edit Raw Material Item Settings -->
+  <dialog id="matSettingsModal" class="erp-modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="matSettingsTitle" class="modal-title">إضافة / تعديل بيانات الخامة</h2>
+        <p class="modal-desc">تعديل اسم الخامة، المورد، وزن الوحدة، وحد التنبيه الأدنى.</p>
+      </div>
+      <button type="button" id="closeSettingsModalBtn" class="modal-close-btn" aria-label="إغلاق">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <form id="matSettingsForm">
+      <input type="hidden" id="setMatId">
+      <div class="modal-body form-stack">
+        <div class="form-group">
+          <label for="setMatName" class="form-label">اسم الخامة</label>
+          <input id="setMatName" type="text" required class="form-control" placeholder="مثال: كاكاو بودرة خام">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setMatCat" class="form-label">التصنيف</label>
+            <select id="setMatCat" class="form-control">
+              <option value="basic">خامات أساسية</option>
+              <option value="oils">زيوت وسمنة وليسيسين</option>
+              <option value="essences">الأسانسات والنكهات</option>
+              <option value="colors">الألوان الصناعية</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setMatUnit" class="form-label">وحدة القياس</label>
+            <select id="setMatUnit" class="form-control">
+              <option value="طن">طن</option>
+              <option value="كجم">كجم</option>
+              <option value="لتر">لتر</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setMatQty" class="form-label">الرصيد الحالي</label>
+            <input id="setMatQty" type="number" step="0.1" min="0" required class="form-control tabular-nums">
+          </div>
+          <div class="form-group">
+            <label for="setMatMin" class="form-label">حد التنبيه الأدنى</label>
+            <input id="setMatMin" type="number" step="0.1" min="0" required class="form-control tabular-nums">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setMatWeightLabel" class="form-label">وصف وزن الوحدة / العبوة</label>
+            <input id="setMatWeightLabel" type="text" required class="form-control" placeholder="50 كجم / شكارة">
+          </div>
+          <div class="form-group">
+            <label for="setMatBagKg" class="form-label">وزن العبوة الواحدة (كجم)</label>
+            <input id="setMatBagKg" type="number" step="1" min="1" required class="form-control tabular-nums">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="setMatSupplier" class="form-label">المورد الرئيسي</label>
+          <input id="setMatSupplier" type="text" required class="form-control" placeholder="مثال: مطاحن مصر الوسطى">
+        </div>
+        <div class="form-group" id="setMatImgRow" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px dashed var(--slate-border-strong); border-radius: var(--radius-btn); background: var(--surface-low);">
+          <span class="form-label" style="margin: 0;">صورة الخامة الحالية</span>
+          <button type="button" id="setMatChangeImgBtn" class="btn btn-outline btn-sm" data-edit-img="">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">photo_camera</span>
+            <span>تغيير الصورة</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelSettingsModalBtn" class="btn btn-outline">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/materials.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOCO ERP — الإنتاج والويفر والطلبات | شركة فوكو للصناعات الغذائية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 24px;">
+    <section class="section-header">
+      <div>
+        <h2 class="section-title">خطوط بسكوت الويفر الكلاسيك (غير محشي) وبوابة الطلبات</h2>
+        <p class="section-desc">إدارة المخزون الجاهز للشحن، تسجيل الإنتاج اليومي، واستقبال طلبات الموزعين والمحافظات والتصدير مع ربط لحظي بـ Firebase.</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span class="badge badge-critical" style="padding: 6px 14px; font-size: 12.5px;">منتج فوكو: بسكوت ويفر غير محشي</span>
+        <button type="button" id="openProductionBtn" class="btn btn-dark">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">factory</span>
+          <span>تسجيل إنتاج يومي</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3 Wafer Product Lines -->
+    <section id="waferProductsGrid" class="wafer-grid" aria-label="خطوط منتجات الويفر"></section>
+
+    <!-- B2B Order Form + Orders Ledger -->
+    <section class="b2b-layout">
+      <form id="b2bOrderForm" class="card card-pad form-stack">
+        <header style="border-bottom: 1px solid var(--slate-border); padding-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 17px; font-weight: 700;">نموذج طلب شراء جملة / تصدير</h3>
+          <p class="chart-sub">يُخصم الطلب من الرصيد تلقائياً ويُسجّل في سجل المبيعات مع إصدار فاتورة فورية.</p>
+        </header>
+
+        <div class="form-group">
+          <label for="orderFlavor" class="form-label">اختيار النكهة (بسكوت ويفر غير محشي)</label>
+          <select id="orderFlavor" class="form-control" required></select>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="orderQty" class="form-label">الكمية (بالكرتونة)</label>
+            <input id="orderQty" type="number" min="50" step="50" value="1000" required class="form-control tabular-nums">
+          </div>
+          <div class="form-group">
+            <label for="orderDestination" class="form-label">المحافظة / الدولة</label>
+            <select id="orderDestination" class="form-control" required>
+              <option value="القاهرة الكبرى">القاهرة الكبرى</option>
+              <option value="الإسكندرية">الإسكندرية</option>
+              <option value="الجيزة">الجيزة</option>
+              <option value="الدقهلية">الدقهلية</option>
+              <option value="الشرقية">الشرقية</option>
+              <option value="أسيوط والصعيد">أسيوط والصعيد</option>
+              <option value="تصدير — السعودية">تصدير — السعودية</option>
+              <option value="تصدير — الإمارات">تصدير — الإمارات</option>
+              <option value="تصدير — ليبيا">تصدير — ليبيا</option>
+              <option value="تصدير — الأردن">تصدير — الأردن</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="orderClient" class="form-label">اسم العميل / شركة التوزيع</label>
+          <input id="orderClient" type="text" placeholder="مثال: شركة النيل للتجارة والتوزيع" required class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="orderPhone" class="form-label">رقم الهاتف / الواتساب</label>
+          <input id="orderPhone" type="tel" placeholder="010xxxxxxxx" required class="form-control tabular-nums">
+        </div>
+
+        <div class="form-group">
+          <label for="orderNotes" class="form-label">ملاحظات الشحن والتغليف (اختياري)</label>
+          <input id="orderNotes" type="text" placeholder="مثال: مواصفة تصدير أو موعد تسليم محدد" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">send</span>
+          <span>تأكيد وإرسال طلب الشراء</span>
+        </button>
+      </form>
+
+      <div class="card table-card">
+        <div class="table-card-head">
+          <div>
+            <h3 style="margin: 0; font-size: 17px; font-weight: 700;">سجل المبيعات والطلبات الخارجة</h3>
+            <p class="chart-sub">يمكنك تحديث حالة الطلب أو معاينة وطباعة الفاتورة الفورية</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>العميل</th>
+                <th>النكهة</th>
+                <th>الكمية</th>
+                <th>الوجهة</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="ordersLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: Daily Production Entry -->
+  <dialog id="productionModal" class="erp-modal">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">تسجيل إنتاج يومي (بسكوت ويفر)</h2>
+        <p class="modal-desc">إضافة الكراتين المنتجة مباشرة إلى رصيد المخزن وسجل الحركة.</p>
+      </div>
+      <button type="button" id="closeProdModalBtn" class="modal-close-btn" aria-label="إغلاق">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <form id="productionForm">
+      <div class="modal-body form-stack">
+        <div class="form-group">
+          <label for="prodLineSelect" class="form-label">خط الإنتاج والنكهة</label>
+          <select id="prodLineSelect" class="form-control" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prodQtyInput" class="form-label">عدد الكراتين المنتجة</label>
+            <input id="prodQtyInput" type="number" min="1" step="10" value="500" required class="form-control tabular-nums">
+          </div>
+          <div class="form-group">
+            <label for="prodDateInput" class="form-label">تاريخ الإنتاج</label>
+            <input id="prodDateInput" type="date" required class="form-control tabular-nums">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prodShiftLineInput" class="form-label">اسم الوردية / خط الإنتاج</label>
+          <input id="prodShiftLineInput" type="text" value="خط إنتاج ويفر — الوردية الصباحية" required class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelProdModalBtn" class="btn btn-outline">إلغاء</button>
+        <button type="submit" class="btn btn-primary">اعتماد الإنتاج</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Invoice Preview -->
+  <dialog id="invoiceModal" class="erp-modal">
+    <div class="modal-header">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span class="foco-wordmark" style="font-size: 22px;">FOCO</span>
+        <div>
+          <h2 class="modal-title">ملخص فاتورة طلبية B2B</h2>
+          <p id="invCode" class="modal-desc tabular-nums">ORD-2026-884</p>
+        </div>
+      </div>
+      <button type="button" id="closeInvoiceBtn" class="modal-close-btn" aria-label="إغلاق">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div id="invoiceBody" class="modal-body"></div>
+    <div class="modal-footer no-print">
+      <button type="button" onclick="window.print()" class="btn btn-outline">
+        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">print</span>
+        <span>طباعة الفاتورة</span>
+      </button>
+      <button type="button" id="dismissInvoiceBtn" class="btn btn-primary">إغلاق</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/products.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOCO ERP — الحسابات وسجل الحركة | شركة فوكو للصناعات الغذائية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700&family=Montserrat:wght@800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 20px;">
+    <section class="section-header no-print">
+      <div>
+        <h2 class="section-title">دفتر القيود وسجل الوارد والمنصرف</h2>
+        <p class="section-desc">سجل موحد يجمع جميع حركات الخامات الواردة والمنصرفة وكراتين الويفر مع التصفية والتصدير المباشر.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="resetFiltersBtn" class="btn btn-outline">إعادة ضبط التصفية</button>
+        <button type="button" id="exportPdfBtn" class="btn btn-outline">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">picture_as_pdf</span>
+          <span>طباعة / PDF</span>
+        </button>
+        <button type="button" id="exportExcelBtn" class="btn btn-dark">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">table_view</span>
+          <span>تصدير Excel</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Summary Strip -->
+    <section class="filter-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+      <div class="card card-pad" style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <span class="stat-caption">إجمالي القيود المعروضة</span>
+          <strong id="accTotalOps" class="kpi-value" style="font-size: 22px;">0</strong>
+        </div>
+        <span class="kpi-icon"><span class="material-symbols-outlined" aria-hidden="true">list_alt</span></span>
+      </div>
+      <div class="card card-pad" style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <span class="stat-caption">عمليات الوارد</span>
+          <strong id="accIncomingOps" class="kpi-value" style="font-size: 22px; color: var(--success);">0</strong>
+        </div>
+        <span class="kpi-icon green"><span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></span>
+      </div>
+      <div class="card card-pad" style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <span class="stat-caption">عمليات المنصرف</span>
+          <strong id="accOutgoingOps" class="kpi-value" style="font-size: 22px; color: var(--warning);">0</strong>
+        </div>
+        <span class="kpi-icon amber"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></span>
+      </div>
+    </section>
+
+    <!-- Filter Bar -->
+    <section class="card card-pad filter-grid-5 no-print" aria-label="أدوات تصفية السجل">
+      <div class="form-group">
+        <label for="filterCategory" class="form-label">التصنيف</label>
+        <select id="filterCategory" class="form-control">
+          <option value="all">الكل (خامات + منتج تام)</option>
+          <option value="خامات">خامات تصنيع</option>
+          <option value="منتج تام">منتج تام (ويفر)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filterOpType" class="form-label">نوع العملية</label>
+        <select id="filterOpType" class="form-control">
+          <option value="all">الكل (وارد / منصرف)</option>
+          <option value="وارد">وارد</option>
+          <option value="منصرف">منصرف</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filterFlavor" class="form-label">النكهة</label>
+        <select id="filterFlavor" class="form-control">
+          <option value="all">جميع النكهات</option>
+          <option value="شوكولاتة">شوكولاتة</option>
+          <option value="فانيليا">فانيليا</option>
+          <option value="فراولة">فراولة</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="filterDateFrom" class="form-label">من تاريخ</label>
+        <input id="filterDateFrom" type="date" dir="ltr" value="2026-12-01" class="form-control tabular-nums">
+      </div>
+      <div class="form-group">
+        <label for="filterDateTo" class="form-label">إلى تاريخ</label>
+        <input id="filterDateTo" type="date" dir="ltr" class="form-control tabular-nums">
+      </div>
+    </section>
+
+    <!-- Full Movement Table -->
+    <section class="card table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>التصنيف</th>
+              <th>نوع العملية</th>
+              <th>الصنف</th>
+              <th>الكمية</th>
+              <th>الوزن / العبوة</th>
+              <th>المورد / العميل</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="accountingTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/accounting.js"></script>
+</body>
+</html>

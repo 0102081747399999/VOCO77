@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // FOCO ERP collections (Development / Internal Factory Setup)
+    match /raw_materials/{docId} {
+      allow read, write: if true;
+    }
+    match /wafer_products/{docId} {
+      allow read, write: if true;
+    }
+    match /orders/{docId} {
+      allow read, write: if true;
+    }
+    match /ledger/{docId} {
+      allow read, write: if true;
+    }
+    match /site_settings/{docId} {
+      allow read, write: if true;
+    }
+  }
+}
