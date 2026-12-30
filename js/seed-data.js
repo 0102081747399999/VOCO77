@@ -9,7 +9,7 @@ export const DEFAULT_BRANDING = {
   heroDesc:
     "متابعة لحظية لأرصدة الخامات، خطوط بسكوت الويفر غير المحشي، وطلبات الموزعين والتصدير بجودة عالية ومزامنة فورية.",
   heroBannerUrl: "assets/images/hero-factory.png",
-  bgBlurUrl: "assets/images/hero-factory.png",
+  bgBlurUrl: "assets/images/voco-factory-backdrop.png",
   showcaseBoxesUrl: "assets/images/voco-boxes-showcase.jpg",
   activeLines: "خطوط الويفر 1 - 3 قيد التشغيل",
   lineStatus: "نشط",

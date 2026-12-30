@@ -173,19 +173,19 @@ export function mountLayout({
     `
     : "";
 
-  // Global blurred atmospheric background (3-Flavor VOCO Packaging: Dark Chocolate Brown + Berry Crimson + Royal Vanilla Blue over Warm Cream)
+  // Global full-site transparent watermark backdrop (Biscuit Factory architectural drawing + Official VOCO Logo + Soft Red/Blue veil)
   const bgLayer = document.createElement("div");
   bgLayer.className = "voco-bg-canvas";
   bgLayer.setAttribute("aria-hidden", "true");
+  const initialFactoryBg =
+    !store.branding.bgBlurUrl || store.branding.bgBlurUrl === "assets/images/hero-factory.png"
+      ? "assets/images/voco-factory-backdrop.png"
+      : store.branding.bgBlurUrl;
   bgLayer.innerHTML = `
-    <img id="globalBgPhoto" class="voco-bg-photo" src="${escapeHtml(store.branding.bgBlurUrl || store.branding.heroBannerUrl)}" alt="">
+    <img id="globalBgPhoto" class="voco-bg-photo" src="${escapeHtml(initialFactoryBg)}" alt="">
+    <div id="globalBgLogoPattern" class="voco-bg-logo-pattern" style="background-image: url('${getLogoSrc()}');"></div>
+    <img id="globalBgLogoCenter" class="voco-bg-logo-center voco-logo-sync" src="${getLogoSrc()}" alt="">
     <div class="voco-bg-mesh"></div>
-    <div class="voco-bg-orbs">
-      <span class="voco-orb orb-cocoa"></span>
-      <span class="voco-orb orb-crimson"></span>
-      <span class="voco-orb orb-blue"></span>
-    </div>
-    <div class="voco-bg-grain"></div>
   `;
 
   const shell = document.createElement("div");
@@ -288,7 +288,7 @@ export function mountLayout({
 
     <!-- Mobile Slide-Over Drawer -->
     <dialog id="mobileDrawer" class="mobile-drawer" aria-label="قائمة الجوال">
-      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid rgba(74, 37, 17, 0.14); margin-bottom: 12px; gap: 10px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid rgba(29, 78, 216, 0.14); margin-bottom: 12px; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
           <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="drawer-logo-img voco-logo-sync">
           <div class="sidebar-brand-copy" style="align-items: flex-start; text-align: right; min-width: 0;">
@@ -303,7 +303,7 @@ export function mountLayout({
       <nav style="display: flex; flex-direction: column; gap: 6px;">
         ${buildNavLinks("nav-link")}
       </nav>
-      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(74, 37, 17, 0.14); display: flex; flex-direction: column; gap: 8px;">
+      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(29, 78, 216, 0.14); display: flex; flex-direction: column; gap: 8px;">
         <button type="button" class="btn btn-sidebar-outline" data-open-camera="incoming" style="width: 100%;">
           <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
           <span>تصوير وارد / عربية / كشف</span>
@@ -423,7 +423,7 @@ export function mountLayout({
         <div class="footer-brand-copy">
           <strong class="footer-brand-title">${escapeHtml(store.branding.factoryName)}</strong>
           <span class="footer-flavors">
-            <span><i style="background:#4A2511;"></i> شوكولاتة</span>
+            <span><i style="background:#0F294A;"></i> شوكولاتة</span>
             <span><i style="background:#1D4ED8;"></i> فانيليا</span>
             <span><i style="background:#C8102E;"></i> فراولة</span>
           </span>
@@ -643,13 +643,20 @@ export function mountLayout({
     document.querySelectorAll(".voco-logo-sync").forEach((img) => {
       if (img.getAttribute("src") !== logoSrc) img.src = logoSrc;
     });
+    const bgLogoPattern = document.getElementById("globalBgLogoPattern");
+    if (bgLogoPattern) {
+      bgLogoPattern.style.backgroundImage = `url('${logoSrc}')`;
+    }
 
     const heroImg = document.getElementById("heroBannerImg");
     if (heroImg && b.heroBannerUrl && heroImg.getAttribute("src") !== b.heroBannerUrl) {
       heroImg.src = b.heroBannerUrl;
     }
     const bgPhoto = document.getElementById("globalBgPhoto");
-    const targetBg = b.bgBlurUrl || b.heroBannerUrl;
+    const targetBg =
+      !b.bgBlurUrl || b.bgBlurUrl === "assets/images/hero-factory.png"
+        ? "assets/images/voco-factory-backdrop.png"
+        : b.bgBlurUrl;
     if (bgPhoto && targetBg && bgPhoto.getAttribute("src") !== targetBg) {
       bgPhoto.src = targetBg;
     }
