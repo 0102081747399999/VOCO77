@@ -175,16 +175,19 @@ document.getElementById("cancelStockModalBtn")?.addEventListener("click", () => 
 stockForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
+    const photoFile = document.getElementById("stockPhotoInput")?.files?.[0] || null;
     await recordMaterialMovement({
       materialId: document.getElementById("stockMatSelect").value,
       opType: document.getElementById("stockOpType").value,
       qty: parseFloat(document.getElementById("stockQtyInput").value),
       partner: document.getElementById("stockPartnerInput").value.trim(),
-      date: document.getElementById("stockDateInput").value
+      date: document.getElementById("stockDateInput").value,
+      plateNumber: document.getElementById("stockPlateInput")?.value.trim() || "",
+      fileOrBlob: photoFile
     });
     stockModal.close();
     stockForm.reset();
-    showToast("تم تحديث رصيد الخامة وتسجيل القيد في Firebase بنجاح");
+    showToast(photoFile ? "تم حفظ الحركة وتوثيق الصورة في خزينة الكاميرا وFirebase" : "تم تحديث رصيد الخامة وتسجيل القيد في Firebase بنجاح");
   } catch (err) {
     showToast(err.message || "تعذر حفظ الحركة");
   }

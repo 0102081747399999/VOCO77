@@ -4,6 +4,7 @@ import {
   subscribe,
   store,
   recordMaterialMovement,
+  submitB2BOrder,
   submitCustomerReview,
   deleteCustomerReview
 } from "./firebase-service.js";
@@ -254,6 +255,67 @@ function renderDashboard(state) {
   renderWaferMiniGallery(waferProducts);
   renderReviews(reviews || []);
 
+  // Admin-only Quick Camera Vault on Dashboard (latest 4 captures)
+  const camGrid = document.getElementById("dashCameraGrid");
+  if (camGrid) {
+    const camItems = (state.cameraLogs || []).slice(0, 4);
+    camGrid.innerHTML = camItems.length
+      ? camItems
+          .map(
+            (c) => `
+            <article class="cam-vault-card">
+              <button type="button" class="cam-vault-thumb" data-view-photo="1"
+                data-photo-url="${escapeHtml(c.photoUrl)}"
+                data-photo-title="${escapeHtml(c.title)}"
+                data-photo-cat="${escapeHtml(c.categoryLabel)}"
+                data-photo-plate="${escapeHtml(c.plateNumber || "")}"
+                data-photo-qty="${escapeHtml(c.amountOrQty || "")}"
+                data-photo-date="${escapeHtml(c.date || "")}"
+                data-photo-time="${escapeHtml(c.timeLabel || "")}"
+                data-photo-notes="${escapeHtml(c.notes || "")}">
+                ${c.photoUrl ? `<img src="${escapeHtml(c.photoUrl)}" alt="${escapeHtml(c.title)}" loading="lazy">` : `<span class="material-symbols-outlined" style="font-size: 32px; color: #94A3B8;">image</span>`}
+                <span class="badge badge-navy cam-cat-badge">${escapeHtml(c.categoryLabel)}</span>
+              </button>
+              <div class="cam-vault-body">
+                <strong style="font-size: 13px; line-height: 1.35;">${escapeHtml(c.title)}</strong>
+                ${c.plateNumber ? `<span class="plate-badge">🚛 ${escapeHtml(c.plateNumber)}</span>` : ""}
+                <span class="tabular-nums" style="font-size: 11px; color: var(--text-subtle); margin-top: auto;">${escapeHtml(c.date)} • ${escapeHtml(c.timeLabel || "")}</span>
+              </div>
+            </article>
+          `
+          )
+          .join("")
+      : `<div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: var(--text-muted);">لا توجد صور موثقة بعد — اضغط "تصوير واردات" لالتقاط أول صورة.</div>`;
+  }
+
+  // Live Website Orders Table on Dashboard
+  const hoBody = document.getElementById("homeOrdersBody");
+  if (hoBody) {
+    const orderRows = (orders || []).slice(0, 5);
+    hoBody.innerHTML = orderRows.length
+      ? orderRows
+          .map((o) => {
+            const stCls =
+              o.status === "تم الشحن"
+                ? "badge-success"
+                : o.status === "تصدير"
+                ? "badge-navy"
+                : "badge-warning";
+            return `
+              <tr>
+                <td class="tabular-nums" data-label="رقم الطلب" style="font-weight: 700;">${escapeHtml(o.code)}</td>
+                <td class="cell-full" data-label="العميل" style="font-weight: 800;">${escapeHtml(o.client)}</td>
+                <td data-label="النكهة">${escapeHtml(o.flavor)}</td>
+                <td class="tabular-nums" data-label="الكمية" style="font-weight: 700;">${Number(o.qty).toLocaleString("en-US")} كرتونة</td>
+                <td data-label="الوجهة">${escapeHtml(o.dest)}</td>
+                <td data-label="الحالة"><span class="badge ${stCls}">${escapeHtml(o.status)}</span></td>
+              </tr>
+            `;
+          })
+          .join("")
+      : `<tr><td colspan="6" style="text-align: center; padding: 24px; color: var(--text-muted);">لا توجد طلبات مسجلة بعد.</td></tr>`;
+  }
+
   // Support CTA sync
   const supMsg = document.getElementById("supportBannerGreeting");
   const supPhone = document.getElementById("supportBannerPhone");
@@ -287,10 +349,20 @@ function renderDashboard(state) {
         <tr>
           <td class="tabular-nums" data-label="التاريخ">${escapeHtml(r.date)}</td>
           <td data-label="نوع العملية"><span class="badge ${opBadge}">${escapeHtml(r.op)}</span></td>
-          <td class="cell-full" data-label="اسم الصنف" style="font-weight: 800;">${escapeHtml(r.item)}</td>
+          <td class="cell-full" data-label="اسم الصنف" style="font-weight: 800;">
+            <span>${escapeHtml(r.item)}</span>
+            ${
+              r.photoUrl
+                ? ` <button type="button" class="btn btn-outline btn-sm" style="padding: 2px 8px; font-size: 11px; margin-right: 4px;" data-view-photo="1" data-photo-url="${escapeHtml(r.photoUrl)}" data-photo-title="${escapeHtml(r.item)}" data-photo-cat="${escapeHtml(r.weight || r.cat)}" data-photo-plate="${escapeHtml(r.plateNumber || "")}" data-photo-qty="${escapeHtml(r.qty || "")}" data-photo-date="${escapeHtml(r.date || "")}">📷 عرض الصورة</button>`
+                : ""
+            }
+          </td>
           <td class="tabular-nums" data-label="الكمية" style="font-weight: 700;">${escapeHtml(r.qty)}</td>
           <td data-label="وزن الوحدة" style="color: var(--text-muted);">${escapeHtml(r.weight)}</td>
-          <td data-label="المورد / العميل">${escapeHtml(r.partner)}</td>
+          <td data-label="المورد / العميل">
+            <span>${escapeHtml(r.partner)}</span>
+            ${r.plateNumber ? `<div style="margin-top: 3px;"><span class="plate-badge">🚛 ${escapeHtml(r.plateNumber)}</span></div>` : ""}
+          </td>
           <td data-label="الحالة"><span class="badge badge-neutral">${escapeHtml(r.status)}</span></td>
         </tr>
       `;
@@ -326,18 +398,59 @@ document.getElementById("cancelQuickStockBtn")?.addEventListener("click", () => 
 quickForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
+    const photoFile = document.getElementById("quickPhotoInput")?.files?.[0] || null;
     await recordMaterialMovement({
       materialId: document.getElementById("quickMatSelect").value,
       opType: "incoming",
       qty: parseFloat(document.getElementById("quickQtyInput").value),
       partner: document.getElementById("quickPartnerInput").value.trim(),
-      date: document.getElementById("quickDateInput").value
+      date: document.getElementById("quickDateInput").value,
+      plateNumber: document.getElementById("quickPlateInput")?.value.trim() || "",
+      fileOrBlob: photoFile
     });
     quickModal.close();
     quickForm.reset();
-    showToast("تم تسجيل الوارد الجديد وتحديث الرصيد في Firebase بنجاح");
+    showToast(photoFile ? "تم تسجيل الوارد وتوثيق الصورة في خزينة الكاميرا وFirebase" : "تم تسجيل الوارد الجديد وتحديث الرصيد في Firebase بنجاح");
   } catch (err) {
     showToast(err.message || "حدث خطأ أثناء الحفظ");
+  }
+});
+
+// Quick Website Order Modal on Dashboard (Open for all clients & visitors!)
+const homeOrderModal = document.getElementById("homeQuickOrderModal");
+const homeOrderForm = document.getElementById("homeQuickOrderForm");
+
+document.getElementById("openHomeOrderBtn")?.addEventListener("click", () => {
+  const sel = document.getElementById("hoFlavor");
+  const prods = window.__vocoLatestState?.waferProducts || store.waferProducts || [];
+  if (sel) {
+    sel.innerHTML =
+      prods
+        .map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (متاح ${Number(p.stock).toLocaleString("en-US")} كرتونة)</option>`)
+        .join("") + `<option value="تشكيلة متنوعة (شوكولاتة + فانيليا + فراولة)">تشكيلة متنوعة (3 نكهات)</option>`;
+  }
+  homeOrderModal?.showModal();
+});
+
+document.getElementById("closeHomeOrderBtn")?.addEventListener("click", () => homeOrderModal?.close());
+document.getElementById("cancelHomeOrderBtn")?.addEventListener("click", () => homeOrderModal?.close());
+
+homeOrderForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const created = await submitB2BOrder({
+      flavor: document.getElementById("hoFlavor").value,
+      qty: document.getElementById("hoQty").value,
+      dest: document.getElementById("hoDest").value,
+      client: document.getElementById("hoClient").value,
+      phone: document.getElementById("hoPhone").value,
+      notes: document.getElementById("hoNotes").value
+    });
+    homeOrderModal?.close();
+    homeOrderForm.reset();
+    showToast(`تم تسجيل الأوردر ${created.code} وحفظه في لوحة الإدارة وFirebase بنجاح!`);
+  } catch (err) {
+    showToast(err.message || "تعذر إرسال الأوردر");
   }
 });
 

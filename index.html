@@ -131,6 +131,64 @@
     <!-- 3 Quick Wafer Flavor Cards -->
     <section id="dashboardWaferStrip" class="wafer-grid" aria-label="نكهات بسكوت الويفر"></section>
 
+    <!-- Admin-Only Quick Camera & Cash Reports Vault -->
+    <section class="card card-pad admin-only form-stack" aria-label="كاميرا المصنع وتقارير الكاش">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+        <div>
+          <h3 class="chart-title">كاميرا المصنع وتوثيق الواردات ونمر العربيات وتقارير الكاش</h3>
+          <p class="chart-sub">صوّر أي شحنة داخلة أو عربية طالعة أو تقرير كاش يومي ليُحفظ فوراً في قاعدة البيانات.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" data-open-camera="incoming">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">photo_camera</span>
+            <span>تصوير واردات</span>
+          </button>
+          <button type="button" class="btn btn-dark btn-sm" data-open-camera="truck_plate">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">airport_shuttle</span>
+            <span>عربية ونمرة</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-open-camera="cash_report">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">payments</span>
+            <span>تقرير الكاش</span>
+          </button>
+          <a href="settings.html#adminCameraVaultSection" class="btn btn-outline btn-sm">عرض الخزينة كاملة</a>
+        </div>
+      </div>
+      <div id="dashCameraGrid" class="camera-vault-grid camera-vault-4"></div>
+    </section>
+
+    <!-- Live Website Orders Section -->
+    <section class="card table-card" aria-label="أحدث طلبات العملاء المسجلة على الموقع">
+      <div class="table-card-head">
+        <div>
+          <h3 class="chart-title" style="font-size: 17px;">أحدث طلبات العملاء المسجلة على الموقع</h3>
+          <p class="chart-sub">أي أوردر يُرسل من الموقع يُحفظ فوراً في Firebase ويسمع هنا وفي لوحة الإدارة.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="openHomeOrderBtn" class="btn btn-primary">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add_shopping_cart</span>
+            <span>طلب أوردر سريع</span>
+          </button>
+          <a href="products.html" class="btn btn-outline">كل الطلبات والمنتجات</a>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>العميل</th>
+              <th>النكهة</th>
+              <th>الكمية</th>
+              <th>الوجهة</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="homeOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Recent Transactions Log Table -->
     <section class="card table-card" aria-label="أحدث حركات المخزن والإنتاج">
       <div class="table-card-head">
@@ -263,10 +321,75 @@
           <label for="quickPartnerInput" class="form-label">اسم المورد</label>
           <input id="quickPartnerInput" type="text" placeholder="مثال: مطاحن مصر الوسطى" required class="form-control">
         </div>
+        <div class="form-group">
+          <label for="quickPlateInput" class="form-label">نمرة العربية / اسم السائق (اختياري)</label>
+          <input id="quickPlateInput" type="text" placeholder="مثال: ق ر ب 8451" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="quickPhotoInput" class="form-label">تصوير / إرفاق صورة الشحنة أو الكشف (اختياري)</label>
+          <input id="quickPhotoInput" type="file" accept="image/*" capture="environment" class="form-control">
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" id="cancelQuickStockBtn" class="btn btn-outline">إلغاء</button>
         <button type="submit" class="btn btn-primary">حفظ وتأكيد القيد</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Quick Website Order Modal (Open for all clients & visitors!) -->
+  <dialog id="homeQuickOrderModal" class="erp-modal" aria-label="طلب أوردر سريع">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">تسجيل طلب أوردر سريع — VOCO</h2>
+        <p class="modal-desc">يصل طلبك مباشرة إلى لوحة تحكم إدارة شركة فوكو ويُحفظ فوراً في Firebase.</p>
+      </div>
+      <button type="button" id="closeHomeOrderBtn" class="modal-close-btn" aria-label="إغلاق">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <form id="homeQuickOrderForm">
+      <div class="modal-body form-stack">
+        <div class="form-group">
+          <label for="hoFlavor" class="form-label">اختر النكهة (بسكوت ويفر غير محشي)</label>
+          <select id="hoFlavor" class="form-control" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="hoQty" class="form-label">الكمية (كرتونة)</label>
+            <input id="hoQty" type="number" min="50" step="50" value="500" required class="form-control tabular-nums">
+          </div>
+          <div class="form-group">
+            <label for="hoDest" class="form-label">المحافظة / الدولة</label>
+            <select id="hoDest" class="form-control" required>
+              <option value="القاهرة الكبرى">القاهرة الكبرى</option>
+              <option value="الإسكندرية">الإسكندرية</option>
+              <option value="الجيزة">الجيزة</option>
+              <option value="الدقهلية">الدقهلية</option>
+              <option value="الشرقية">الشرقية</option>
+              <option value="أسيوط والصعيد">أسيوط والصعيد</option>
+              <option value="تصدير — السعودية">تصدير — السعودية</option>
+              <option value="تصدير — الإمارات">تصدير — الإمارات</option>
+              <option value="تصدير — ليبيا">تصدير — ليبيا</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="hoClient" class="form-label">اسم العميل / شركة التوزيع</label>
+          <input id="hoClient" type="text" required placeholder="مثال: شركة النيل للتوزيع" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="hoPhone" class="form-label">رقم الهاتف / الواتساب</label>
+          <input id="hoPhone" type="tel" dir="ltr" required placeholder="010xxxxxxxx" class="form-control tabular-nums">
+        </div>
+        <div class="form-group">
+          <label for="hoNotes" class="form-label">ملاحظات (اختياري)</label>
+          <input id="hoNotes" type="text" placeholder="موعد التسليم أو أي تفاصيل أخرى" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelHomeOrderBtn" class="btn btn-outline">إلغاء</button>
+        <button type="submit" class="btn btn-primary">تأكيد وإرسال الأوردر</button>
       </div>
     </form>
   </dialog>

@@ -10,6 +10,7 @@ import {
   loginAdmin,
   logoutAdmin
 } from "./firebase-service.js";
+import { mountCameraStudio } from "./camera-studio.js";
 
 const NAV_ITEMS = [
   { id: "dashboard", href: "index.html", icon: "dashboard", label: "لوحة التحكم", short: "الرئيسية" },
@@ -112,8 +113,8 @@ export function mountLayout({
     NAV_ITEMS.map((item) => {
       const isActive = item.id === activePage;
       const badge =
-        item.id === "products" && pendingCount > 0
-          ? `<span class="nav-badge-count" id="navPendingBadge">${pendingCount}</span>`
+        (item.id === "products" || item.id === "settings") && pendingCount > 0
+          ? `<span class="nav-badge-count" data-pending-badge>${pendingCount}</span>`
           : "";
       return `
         <a href="${item.href}" class="${cls} ${isActive ? "active" : ""}" ${isActive ? 'aria-current="page"' : ""}>
@@ -217,6 +218,11 @@ export function mountLayout({
           <p class="plant-status-title" id="sidebarActiveLines">${escapeHtml(store.branding.activeLines)}</p>
         </div>
 
+        <button type="button" class="btn btn-primary" data-open-camera="incoming" style="width: 100%; justify-content: center;">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
+          <span>تصوير وارد / عربية / كشف</span>
+        </button>
+
         <button type="button" id="sidebarAuthBtn" class="btn btn-glass" style="width: 100%; justify-content: center;">
           <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">lock</span>
           <span id="sidebarAuthLabel">دخول الإدارة</span>
@@ -251,6 +257,11 @@ export function mountLayout({
               <span class="sync-dot"></span>
               <span class="sync-label" id="firebaseSyncText">اتصال...</span>
             </span>
+
+            <button type="button" id="headerCameraBtn" class="camera-header-btn" data-open-camera="incoming" title="كاميرا المصنع وتوثيق الواردات والعربيات وتقارير الكاش">
+              <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
+              <span class="camera-btn-label">كاميرا التوثيق</span>
+            </button>
 
             <button type="button" id="headerAdminBtn" class="admin-header-btn">
               <span class="material-symbols-outlined" style="font-size: 17px;" aria-hidden="true">admin_panel_settings</span>
@@ -287,7 +298,11 @@ export function mountLayout({
       <nav style="display: flex; flex-direction: column; gap: 6px;">
         ${buildNavLinks("nav-link")}
       </nav>
-      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);">
+      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="btn btn-glass" data-open-camera="incoming" style="width: 100%;">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
+          <span>تصوير وارد / عربية / كشف</span>
+        </button>
         <button type="button" id="drawerAuthBtn" class="btn btn-primary" style="width: 100%;">
           <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">lock</span>
           <span id="drawerAuthLabel">دخول الإدارة</span>
@@ -529,6 +544,16 @@ export function mountLayout({
     }
   });
 
+  window.addEventListener("voco:new-camera-log", (e) => {
+    const c = e.detail;
+    if (c?.title) {
+      showToast(`تم حفظ توثيق كاميرا جديد: ${c.title}`, 4500);
+    }
+  });
+
+  // Mount global Camera Studio & Lightbox Photo Viewer
+  mountCameraStudio({ showToast, openAdminAuthModal, escapeHtml });
+
   // Reactive sync with Firebase state
   subscribe((state) => {
     document.body.classList.toggle("is-admin", Boolean(state.isAdmin));
@@ -603,8 +628,10 @@ export function mountLayout({
     }
 
     const pendingNow = state.orders.filter((o) => o.status !== "تم الشحن").length;
-    const badgeEl = document.getElementById("navPendingBadge");
-    if (badgeEl) badgeEl.textContent = pendingNow;
+    document.querySelectorAll("[data-pending-badge]").forEach((badgeEl) => {
+      badgeEl.textContent = pendingNow;
+      badgeEl.hidden = pendingNow <= 0;
+    });
   });
 
   initDataService();

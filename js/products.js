@@ -281,15 +281,18 @@ document.getElementById("cancelProdModalBtn")?.addEventListener("click", () => p
 prodForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
+    const photoFile = document.getElementById("prodPhotoInput")?.files?.[0] || null;
     await recordWaferProduction({
       productId: document.getElementById("prodLineSelect").value,
       qty: document.getElementById("prodQtyInput").value,
       lineName: document.getElementById("prodShiftLineInput").value.trim(),
-      date: document.getElementById("prodDateInput").value
+      date: document.getElementById("prodDateInput").value,
+      plateNumber: document.getElementById("prodPlateInput")?.value.trim() || "",
+      fileOrBlob: photoFile
     });
     prodModal.close();
     prodForm.reset();
-    showToast("تم تسجيل إنتاج الويفر وإضافته للرصيد في Firebase");
+    showToast(photoFile ? "تم تسجيل الإنتاج وتوثيق الصورة في خزينة الكاميرا وFirebase" : "تم تسجيل إنتاج الويفر وإضافته للرصيد في Firebase");
   } catch (err) {
     showToast(err.message || "حدث خطأ أثناء تسجيل الإنتاج");
   }

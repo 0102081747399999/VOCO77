@@ -36,11 +36,20 @@ import {
   INITIAL_WAFER_PRODUCTS,
   INITIAL_ORDERS,
   INITIAL_LEDGER,
-  INITIAL_REVIEWS
+  INITIAL_REVIEWS,
+  INITIAL_CAMERA_LOGS
 } from "./seed-data.js";
 
-const CACHE_KEY = "voco_erp_cache_v4";
+const CACHE_KEY = "voco_erp_cache_v5";
 const SESSION_ADMIN_KEY = "voco_admin_session_v2";
+
+export const CAMERA_CATEGORIES = {
+  incoming: "واردات داخلة",
+  outgoing: "منتجات طالعة",
+  truck_plate: "عربية ونمرة السيارة",
+  cash_report: "تقرير الكاش والخزينة",
+  ledger_sheet: "كشف / مستند ورقي"
+};
 
 function loadCache() {
   try {
@@ -53,6 +62,13 @@ function loadCache() {
 
 function saveCache(s) {
   try {
+    const safeCameraLogs = (s.cameraLogs || []).slice(0, 40).map((item, idx) => {
+      const isBigDataUrl = typeof item.photoUrl === "string" && item.photoUrl.startsWith("data:") && item.photoUrl.length > 50000;
+      if (isBigDataUrl && idx >= 6) {
+        return { ...item, photoUrl: "" };
+      }
+      return item;
+    });
     localStorage.setItem(
       CACHE_KEY,
       JSON.stringify({
@@ -61,6 +77,7 @@ function saveCache(s) {
         orders: s.orders,
         ledger: s.ledger,
         reviews: s.reviews,
+        cameraLogs: safeCameraLogs,
         branding: s.branding
       })
     );
@@ -137,6 +154,7 @@ export const store = {
   orders: cached?.orders || structuredClone(INITIAL_ORDERS),
   ledger: cached?.ledger || structuredClone(INITIAL_LEDGER),
   reviews: cached?.reviews || structuredClone(INITIAL_REVIEWS),
+  cameraLogs: cached?.cameraLogs || structuredClone(INITIAL_CAMERA_LOGS),
   branding: normalizeBranding(cached?.branding),
   connectionStatus: "connecting",
   connectionMessage: "جاري الاتصال بـ Firebase...",
@@ -190,9 +208,10 @@ function computeSubQty(qty, unit, bagWeightKg) {
 
 async function seedFirestoreIfEmpty() {
   try {
-    const [matSnap, revSnap, brandSnap] = await Promise.all([
+    const [matSnap, revSnap, camSnap, brandSnap] = await Promise.all([
       getDocs(collection(db, "raw_materials")),
       getDocs(collection(db, "reviews")),
+      getDocs(collection(db, "camera_logs")),
       getDoc(doc(db, "site_settings", "branding"))
     ]);
 
@@ -218,6 +237,13 @@ async function seedFirestoreIfEmpty() {
     if (revSnap.empty) {
       INITIAL_REVIEWS.forEach((rev) => {
         batch.set(doc(db, "reviews", rev.id), rev);
+      });
+      dirty = true;
+    }
+
+    if (camSnap.empty) {
+      INITIAL_CAMERA_LOGS.forEach((cam) => {
+        batch.set(doc(db, "camera_logs", cam.id), cam);
       });
       dirty = true;
     }
@@ -401,6 +427,28 @@ export async function initDataService() {
     },
     () => {}
   );
+
+  // 8. Camera Logs (real-time field captures, trucks, plates, cash reports)
+  let camFirstLoad = true;
+  onSnapshot(
+    query(collection(db, "camera_logs"), orderBy("createdAt", "desc"), limit(100)),
+    (snap) => {
+      if (!snap.empty) {
+        store.cameraLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+      if (!camFirstLoad) {
+        snap.docChanges().forEach((change) => {
+          if (change.type === "added") {
+            const cam = change.doc.data();
+            window.dispatchEvent(new CustomEvent("voco:new-camera-log", { detail: cam }));
+          }
+        });
+      }
+      camFirstLoad = false;
+      notify();
+    },
+    handleSnapError
+  );
 }
 
 // ==========================================================================
@@ -548,7 +596,15 @@ export async function saveBrandingSettings(partial) {
 // Raw Materials CRUD & Movements
 // ==========================================================================
 
-export async function recordMaterialMovement({ materialId, opType, qty, partner, date }) {
+export async function recordMaterialMovement({
+  materialId,
+  opType,
+  qty,
+  partner,
+  date,
+  plateNumber = "",
+  fileOrBlob = null
+}) {
   const mat = store.rawMaterials.find((m) => m.id === materialId);
   if (!mat) throw new Error("لم يتم العثور على الخامة المطلوبة");
 
@@ -556,11 +612,18 @@ export async function recordMaterialMovement({ materialId, opType, qty, partner,
   if (!delta || delta <= 0) throw new Error("يرجى إدخال كمية صحيحة");
 
   const entryDate = date || getTodayISO();
+  const cleanPlate = String(plateNumber || "").trim();
   const nextQty =
     opType === "incoming"
       ? +(Number(mat.qty) + delta).toFixed(2)
       : Math.max(0, +(Number(mat.qty) - delta).toFixed(2));
   const nextSubQty = computeSubQty(nextQty, mat.unit, mat.bagWeightKg);
+
+  let photoUrl = "";
+  if (fileOrBlob) {
+    const stampText = `VOCO • ${entryDate}${cleanPlate ? " • " + cleanPlate : ""}`;
+    photoUrl = await processAndUploadCameraImage(fileOrBlob, { prefix: "stock", stampText });
+  }
 
   mat.qty = nextQty;
   mat.subQty = nextSubQty;
@@ -577,12 +640,34 @@ export async function recordMaterialMovement({ materialId, opType, qty, partner,
     unit: mat.unit,
     weight: mat.unitWeight,
     partner: partner || (opType === "incoming" ? mat.supplier : "خط إنتاج ويفر 1"),
+    plateNumber: cleanPlate,
+    photoUrl,
     flavor: "الكل",
     status: "معتمد",
     createdAt: Date.now()
   };
 
   store.ledger.unshift({ id: `local-${Date.now()}`, ...ledgerItem });
+
+  let camDoc = null;
+  if (photoUrl) {
+    const timeLabel = new Intl.DateTimeFormat("ar-EG", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+    camDoc = {
+      id: `CAM-${Date.now()}`,
+      category: opType === "incoming" ? "incoming" : "outgoing",
+      categoryLabel: opType === "incoming" ? CAMERA_CATEGORIES.incoming : CAMERA_CATEGORIES.outgoing,
+      title: `${opType === "incoming" ? "وارد" : "منصرف"}: ${mat.name}`,
+      plateNumber: cleanPlate,
+      amountOrQty: `${delta} ${mat.unit}`,
+      notes: partner || "",
+      photoUrl,
+      date: entryDate,
+      timeLabel,
+      recordedInLedger: true,
+      createdAt: Date.now()
+    };
+    store.cameraLogs.unshift(camDoc);
+  }
   notify();
 
   try {
@@ -593,6 +678,7 @@ export async function recordMaterialMovement({ materialId, opType, qty, partner,
       supplier: mat.supplier
     });
     await addDoc(collection(db, "ledger"), ledgerItem);
+    if (camDoc) await setDoc(doc(db, "camera_logs", camDoc.id), camDoc);
   } catch (err) {
     console.warn("Saved locally; Firestore write failed:", err?.message);
   }
@@ -680,7 +766,14 @@ export async function saveWaferProduct(payload) {
   }
 }
 
-export async function recordWaferProduction({ productId, qty, lineName, date }) {
+export async function recordWaferProduction({
+  productId,
+  qty,
+  lineName,
+  date,
+  plateNumber = "",
+  fileOrBlob = null
+}) {
   const prod = store.waferProducts.find((p) => p.id === productId);
   if (!prod) throw new Error("لم يتم العثور على خط الإنتاج");
 
@@ -688,6 +781,13 @@ export async function recordWaferProduction({ productId, qty, lineName, date }) 
   if (!cartons || cartons <= 0) throw new Error("يرجى إدخال عدد كراتين صحيح");
 
   const entryDate = date || getTodayISO();
+  const cleanPlate = String(plateNumber || "").trim();
+  let photoUrl = "";
+  if (fileOrBlob) {
+    const stampText = `VOCO • ${entryDate}${cleanPlate ? " • " + cleanPlate : ""}`;
+    photoUrl = await processAndUploadCameraImage(fileOrBlob, { prefix: "prod", stampText });
+  }
+
   prod.stock = Number(prod.stock) + cartons;
   prod.dailyProduction = Number(prod.dailyProduction || 0) + cartons;
 
@@ -701,12 +801,34 @@ export async function recordWaferProduction({ productId, qty, lineName, date }) 
     unit: "كرتونة",
     weight: prod.specs,
     partner: lineName || prod.lineName || "خط الإنتاج",
+    plateNumber: cleanPlate,
+    photoUrl,
     flavor: prod.flavorKey,
     status: "معتمد",
     createdAt: Date.now()
   };
 
   store.ledger.unshift({ id: `local-${Date.now()}`, ...ledgerItem });
+
+  let camDoc = null;
+  if (photoUrl) {
+    const timeLabel = new Intl.DateTimeFormat("ar-EG", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+    camDoc = {
+      id: `CAM-${Date.now()}`,
+      category: "outgoing",
+      categoryLabel: CAMERA_CATEGORIES.outgoing,
+      title: `إنتاج: ${prod.name}`,
+      plateNumber: cleanPlate,
+      amountOrQty: `${cartons.toLocaleString("en-US")} كرتونة`,
+      notes: lineName || prod.lineName || "",
+      photoUrl,
+      date: entryDate,
+      timeLabel,
+      recordedInLedger: true,
+      createdAt: Date.now()
+    };
+    store.cameraLogs.unshift(camDoc);
+  }
   notify();
 
   try {
@@ -715,6 +837,7 @@ export async function recordWaferProduction({ productId, qty, lineName, date }) 
       dailyProduction: prod.dailyProduction
     });
     await addDoc(collection(db, "ledger"), ledgerItem);
+    if (camDoc) await setDoc(doc(db, "camera_logs", camDoc.id), camDoc);
   } catch (err) {
     console.warn("Production saved locally:", err?.message);
   }
@@ -942,4 +1065,167 @@ export async function uploadAndSaveImage({ imgKey, file }) {
   }
 
   return finalUrl;
+}
+
+// ==========================================================================
+// Factory Camera Studio Upload, Watermark Stamping & Vault Management
+// ==========================================================================
+
+function renderStampedImage(fileOrBlob, { maxWidth = 1280, quality = 0.78, stampText = "" } = {}) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(fileOrBlob);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxWidth / (img.width || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        if (stampText) {
+          const barH = Math.max(30, Math.round(h * 0.068));
+          const fontSize = Math.max(13, Math.round(barH * 0.48));
+          ctx.fillStyle = "rgba(12, 20, 38, 0.80)";
+          ctx.fillRect(0, h - barH, w, barH);
+          ctx.fillStyle = "#C8102E";
+          ctx.fillRect(0, h - barH, w, 3);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `700 ${fontSize}px Cairo, Arial, sans-serif`;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(stampText, w - 14, h - barH / 2 + 1);
+        }
+
+        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+        if (dataUrl.length > 720000) {
+          dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+        }
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(objectUrl);
+            resolve({ blob: blob || fileOrBlob, dataUrl });
+          },
+          "image/jpeg",
+          quality
+        );
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      }
+    };
+    img.onerror = (err) => {
+      URL.revokeObjectURL(objectUrl);
+      reject(err);
+    };
+    img.src = objectUrl;
+  });
+}
+
+export async function processAndUploadCameraImage(fileOrBlob, { prefix = "cam", stampText = "" } = {}) {
+  const { blob, dataUrl } = await renderStampedImage(fileOrBlob, { stampText });
+
+  try {
+    const storageRef = ref(storage, `voco-media/${prefix}_${Date.now()}.jpg`);
+    const uploadPromise = uploadBytes(storageRef, blob);
+    const timeoutPromise = new Promise((_, rej) =>
+      setTimeout(() => rej(new Error("Storage upload timeout")), 5000)
+    );
+    const snap = await Promise.race([uploadPromise, timeoutPromise]);
+    return await getDownloadURL(snap.ref);
+  } catch {
+    // Seamless fallback to compressed watermarked Data URL saved directly in Firestore
+    return dataUrl;
+  }
+}
+
+export async function saveCameraDocument({
+  category,
+  title,
+  plateNumber = "",
+  amountOrQty = "",
+  notes = "",
+  fileOrBlob,
+  stampTimestamp = true,
+  alsoRecordLedger = false
+}) {
+  if (!fileOrBlob) throw new Error("يرجى التقاط صورة أو اختيار ملف أولاً");
+  const cleanTitle = String(title || "").trim();
+  if (!cleanTitle) throw new Error("يرجى كتابة عنوان التوثيق أو البيان");
+
+  const today = getTodayISO();
+  const timeLabel = new Intl.DateTimeFormat("ar-EG", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+  const cleanPlate = String(plateNumber || "").trim();
+  const cleanQty = String(amountOrQty || "").trim();
+  const cleanNotes = String(notes || "").trim();
+  const catLabel = CAMERA_CATEGORIES[category] || "توثيق مصور";
+
+  const stampText = stampTimestamp
+    ? `VOCO • ${today} ${timeLabel}${cleanPlate ? " • " + cleanPlate : ""}`
+    : "";
+
+  const photoUrl = await processAndUploadCameraImage(fileOrBlob, { prefix: category, stampText });
+  const id = `CAM-${Date.now()}`;
+
+  const docData = {
+    id,
+    category,
+    categoryLabel: catLabel,
+    title: cleanTitle,
+    plateNumber: cleanPlate,
+    amountOrQty: cleanQty,
+    notes: cleanNotes,
+    photoUrl,
+    date: today,
+    timeLabel,
+    recordedInLedger: Boolean(alsoRecordLedger),
+    createdAt: Date.now()
+  };
+
+  store.cameraLogs.unshift(docData);
+
+  let ledgerItem = null;
+  if (alsoRecordLedger) {
+    ledgerItem = {
+      date: today,
+      cat: category === "outgoing" ? "منتج تام" : "خامات",
+      op: category === "outgoing" ? "منصرف" : "وارد",
+      item: cleanTitle,
+      qty: cleanQty || "مستند مصور",
+      numericQty: parseFloat(cleanQty.replace(/,/g, "")) || 0,
+      unit: "",
+      weight: catLabel,
+      partner: cleanPlate ? `سيارة: ${cleanPlate}` : "توثيق كاميرا المصنع",
+      plateNumber: cleanPlate,
+      photoUrl,
+      cameraLogId: id,
+      flavor: "الكل",
+      status: "موثق بالكاميرا",
+      createdAt: Date.now()
+    };
+    store.ledger.unshift({ id: `local-${Date.now()}`, ...ledgerItem });
+  }
+  notify();
+
+  try {
+    await setDoc(doc(db, "camera_logs", id), docData);
+    if (ledgerItem) await addDoc(collection(db, "ledger"), ledgerItem);
+  } catch (err) {
+    console.warn("Camera doc saved locally:", err?.message);
+  }
+
+  return docData;
+}
+
+export async function deleteCameraDocument(docId) {
+  store.cameraLogs = store.cameraLogs.filter((c) => c.id !== docId);
+  notify();
+  try {
+    await deleteDoc(doc(db, "camera_logs", docId));
+  } catch (err) {
+    console.warn("Delete camera log local only:", err?.message);
+  }
 }

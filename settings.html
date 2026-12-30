@@ -14,13 +14,13 @@
 
   <div id="pageContent" hidden style="display: flex; flex-direction: column; gap: 20px;">
     <!-- Locked State (shown when visitor isn't logged in as Admin) -->
-    <section id="settingsLockedGate" class="card card-pad" style="max-width: 560px; margin: 32px auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 24px;">
+    <section id="settingsLockedGate" class="card card-pad" style="max-width: 580px; margin: 32px auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 24px;">
       <span class="kpi-icon red" style="width: 58px; height: 58px; border-radius: 16px;">
         <span class="material-symbols-outlined" style="font-size: 30px;" aria-hidden="true">lock</span>
       </span>
-      <h2 style="margin: 0; font-size: 22px; font-weight: 800;">لوحة تحكم المالك — إدارة الموقع</h2>
-      <p style="margin: 0; font-size: 14px; color: var(--text-muted); max-width: 440px;">
-        سجّل الدخول ببريدك الإلكتروني وكلمة السر الخاصة بك لتعديل اسم الموقع، الصور، خلفية البلور، رسائل الواتساب التلقائية، الخامات، المنتجات، ومتابعة الطلبات دون الرجوع لمبرمج.
+      <h2 style="margin: 0; font-size: 22px; font-weight: 800;">لوحة تحكم المالك — إدارة المصنع والموقع</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--text-muted); max-width: 460px;">
+        سجّل الدخول ببريدك الإلكتروني وكلمة السر لاستقبال الطلبات الواردة من الموقع، تصوير الواردات ونمر العربيات وتقارير الكاش، وتعديل الصور والبيانات دون الرجوع لمبرمج.
       </p>
       <button type="button" id="unlockSettingsBtn" class="btn btn-primary" style="padding: 12px 26px;">
         <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
@@ -28,17 +28,140 @@
       </button>
     </section>
 
-    <!-- Unlocked Admin Panel -->
+    <!-- Unlocked Owner Command Dashboard -->
     <div id="settingsUnlockedPanel" hidden style="display: flex; flex-direction: column; gap: 20px;">
       <section class="section-header">
         <div>
-          <h2 class="section-title">مركز تحكم المالك — VOCO</h2>
-          <p class="section-desc">مسجل الدخول حالياً بحساب: <strong id="ownerLoggedEmail" dir="ltr"></strong> — أي تعديل يُحفظ فوراً في Firebase ويظهر لكل الزوار.</p>
+          <h2 class="section-title">لوحة تحكم المالك والإدارة — VOCO</h2>
+          <p class="section-desc">مسجل الدخول بحساب: <strong id="ownerLoggedEmail" dir="ltr"></strong> — جميع الطلبات والصور محفوظة ومزامنة لحظياً في Firebase.</p>
         </div>
-        <button type="button" id="settingsLogoutBtn" class="btn btn-outline">
-          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">logout</span>
-          <span>تسجيل الخروج</span>
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" data-open-camera="incoming">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
+            <span>فتح كاميرا المصنع</span>
+          </button>
+          <button type="button" id="settingsLogoutBtn" class="btn btn-outline">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">logout</span>
+            <span>تسجيل الخروج</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Admin Live KPI Strip -->
+      <section class="kpi-grid" aria-label="ملخص إدارة المصنع">
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <h3 class="kpi-label">الطلبات الواردة من الموقع</h3>
+            <span class="kpi-icon amber"><span class="material-symbols-outlined" aria-hidden="true">inbox</span></span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="admKpiOrders" class="kpi-value">0</span>
+            <span class="kpi-unit">طلبية</span>
+          </div>
+          <div class="kpi-meta">
+            <span id="admKpiOrdersPending" class="badge badge-warning">0 قيد التنفيذ</span>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <h3 class="kpi-label">توثيق الكاميرا وتقارير الكاش</h3>
+            <span class="kpi-icon red"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span></span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="admKpiCamera" class="kpi-value">0</span>
+            <span class="kpi-unit">صورة محفوظة</span>
+          </div>
+          <div class="kpi-meta">
+            <button type="button" class="btn btn-primary btn-sm" data-open-camera="cash_report">تصوير تقرير كاش</button>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <h3 class="kpi-label">قيود المخزن والإنتاج المحفوظة</h3>
+            <span class="kpi-icon blue"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="admKpiLedger" class="kpi-value">0</span>
+            <span class="kpi-unit">قيد</span>
+          </div>
+          <div class="kpi-meta">
+            <a href="accounting.html" class="badge badge-navy" style="text-decoration: none;">فتح السجل الكامل</a>
+          </div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-head">
+            <h3 class="kpi-label">تقييمات العملاء</h3>
+            <span class="kpi-icon green"><span class="material-symbols-outlined" aria-hidden="true">star</span></span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="admKpiReviews" class="kpi-value">0</span>
+            <span class="kpi-unit">تقييم</span>
+          </div>
+          <div class="kpi-meta">
+            <span class="badge badge-success">مباشر مع الموقع</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- LIVE INCOMING WEBSITE ORDERS INBOX -->
+      <section id="adminOrdersInboxSection" class="card table-card" aria-label="الطلبات الواردة من الموقع">
+        <div class="table-card-head">
+          <div>
+            <h3 class="chart-title">صندوق الطلبات الواردة من الموقع (مباشر)</h3>
+            <p class="chart-sub">أي عميل يرسل طلباً من الموقع يظهر هنا فوراً مع إمكانية تحديث الحالة أو مراسلته على واتساب.</p>
+          </div>
+          <a href="products.html" class="btn btn-outline btn-sm">إدارة المنتجات</a>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>العميل والتواصل</th>
+                <th>الصنف المطلوب</th>
+                <th>الكمية</th>
+                <th>الوجهة</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CAMERA VAULT: INCOMING / OUTGOING / TRUCK PLATES / CASH REPORTS / SHEETS -->
+      <section id="adminCameraVaultSection" class="card card-pad form-stack" aria-label="خزينة الكاميرا وتقارير الكاش">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--slate-border); padding-bottom: 12px;">
+          <div>
+            <h3 class="chart-title">خزينة الكاميرا: الواردات، العربيات، نمر السيارات، وتقارير الكاش</h3>
+            <p class="chart-sub">كل صورة تُختم بالتاريخ والوقت تلقائياً وتُحفظ بشكل دائم في Firebase ويمكنك تكبيرها أو طباعتها في أي وقت.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-dark btn-sm" data-open-camera="truck_plate">
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">airport_shuttle</span>
+              <span>تصوير عربية ونمرة</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" data-open-camera="incoming">
+              <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">add_a_photo</span>
+              <span>تصوير جديد بالكاميرا</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="adminCamFilterPills" class="cam-pills-row" role="tablist" aria-label="تصفية صور الكاميرا">
+          <button type="button" class="pill-btn cam-pill-btn active" data-vault-cat="all">الكل</button>
+          <button type="button" class="pill-btn cam-pill-btn" data-vault-cat="incoming">واردات داخلة</button>
+          <button type="button" class="pill-btn cam-pill-btn" data-vault-cat="outgoing">منتجات طالعة</button>
+          <button type="button" class="pill-btn cam-pill-btn" data-vault-cat="truck_plate">عربية ونمرة السيارة</button>
+          <button type="button" class="pill-btn cam-pill-btn" data-vault-cat="cash_report">تقرير الكاش والخزينة</button>
+          <button type="button" class="pill-btn cam-pill-btn" data-vault-cat="ledger_sheet">كشف / مستند ورقي</button>
+        </div>
+
+        <div id="adminCameraGrid" class="camera-vault-grid"></div>
       </section>
 
       <!-- Visual Media Editors (Official Logo + Hero Banner + Blurred Global Background) -->

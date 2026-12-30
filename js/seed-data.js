@@ -453,3 +453,34 @@ export const INITIAL_REVIEWS = [
     createdAt: 1797850000000
   }
 ];
+
+export const INITIAL_CAMERA_LOGS = [
+  {
+    id: "CAM-102",
+    category: "truck_plate",
+    categoryLabel: "عربية ونمرة السيارة",
+    title: "سيارة توريد دقيق — بوابة المصنع",
+    plateNumber: "ق ر ب 8451",
+    amountOrQty: "12.5 طن",
+    notes: "تم فحص الشحنة ومطابقة الوزن بالميزان",
+    photoUrl: "assets/images/raw-flour-sugar.jpg",
+    date: "2026-12-30",
+    timeLabel: "10:15 ص",
+    recordedInLedger: true,
+    createdAt: 1798626000000
+  },
+  {
+    id: "CAM-101",
+    category: "outgoing",
+    categoryLabel: "منتجات طالعة",
+    title: "تحميل طلبية كراتين ويفر VOCO للتوزيع",
+    plateNumber: "أ ج د 3920",
+    amountOrQty: "1,500 كرتونة",
+    notes: "تغليف سليم وجاهز للتحرك",
+    photoUrl: "assets/images/voco-boxes-showcase.jpg",
+    date: "2026-12-30",
+    timeLabel: "02:40 م",
+    recordedInLedger: true,
+    createdAt: 1798621000000
+  }
+];

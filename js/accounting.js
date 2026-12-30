@@ -61,10 +61,20 @@ function renderLedger() {
           <td class="tabular-nums" data-label="التاريخ">${escapeHtml(r.date)}</td>
           <td data-label="التصنيف"><span class="badge badge-neutral">${escapeHtml(r.cat)}</span></td>
           <td data-label="نوع العملية"><span class="badge ${opClass}">${escapeHtml(r.op)}</span></td>
-          <td class="cell-full" data-label="الصنف" style="font-weight: 800;">${escapeHtml(r.item)}</td>
+          <td class="cell-full" data-label="الصنف" style="font-weight: 800;">
+            <span>${escapeHtml(r.item)}</span>
+            ${
+              r.photoUrl
+                ? ` <button type="button" class="btn btn-outline btn-sm" style="padding: 2px 8px; font-size: 11px; margin-right: 4px;" data-view-photo="1" data-photo-url="${escapeHtml(r.photoUrl)}" data-photo-title="${escapeHtml(r.item)}" data-photo-cat="${escapeHtml(r.weight || r.cat)}" data-photo-plate="${escapeHtml(r.plateNumber || "")}" data-photo-qty="${escapeHtml(r.qty || "")}" data-photo-date="${escapeHtml(r.date || "")}">📷 عرض الصورة</button>`
+                : ""
+            }
+          </td>
           <td class="tabular-nums" data-label="الكمية" style="font-weight: 700;">${escapeHtml(r.qty)}</td>
           <td data-label="الوزن / العبوة" style="color: var(--text-muted);">${escapeHtml(r.weight)}</td>
-          <td data-label="المورد / العميل">${escapeHtml(r.partner)}</td>
+          <td data-label="المورد / العميل">
+            <span>${escapeHtml(r.partner)}</span>
+            ${r.plateNumber ? `<div style="margin-top: 3px;"><span class="plate-badge">🚛 ${escapeHtml(r.plateNumber)}</span></div>` : ""}
+          </td>
           <td data-label="الحالة"><span class="badge badge-neutral">${escapeHtml(r.status)}</span></td>
         </tr>
       `;

@@ -7,6 +7,7 @@ service cloud.firestore {
     match /orders/{docId} { allow read, write: if true; }
     match /ledger/{docId} { allow read, write: if true; }
     match /reviews/{docId} { allow read, write: if true; }
+    match /camera_logs/{docId} { allow read, write: if true; }
     match /site_settings/{docId} { allow read, write: if true; }
   }
 }
