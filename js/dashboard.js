@@ -64,11 +64,11 @@ function renderBarChart(ledger) {
             <title>وارد خامات (${day}): ${baseIncoming[idx]} طن</title>
           </rect>
           <text x="${x + 10.5}" y="${inY - 6}" text-anchor="middle" fill="#1E3A8A" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans">${baseIncoming[idx]}</text>
-          <rect x="${x + 26}" y="${outY}" width="21" height="${outH}" rx="5" fill="url(#vocoBarSky)">
+          <rect x="${x + 26}" y="${outY}" width="21" height="${outH}" rx="5" fill="url(#vocoBarCocoa)">
             <title>منصرف إنتاج (${day}): ${baseOutgoing[idx]} ألف كرتونة</title>
           </rect>
-          <text x="${x + 36.5}" y="${outY - 6}" text-anchor="middle" fill="#0369A1" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans">${baseOutgoing[idx]}</text>
-          <text x="${x + 23.5}" y="214" text-anchor="middle" fill="#0F294A" font-size="14" font-weight="700" font-family="Cairo">${day}</text>
+          <text x="${x + 36.5}" y="${outY - 6}" text-anchor="middle" fill="#5C2812" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans">${baseOutgoing[idx]}</text>
+          <text x="${x + 23.5}" y="214" text-anchor="middle" fill="#2B160C" font-size="14" font-weight="700" font-family="Cairo">${day}</text>
         </g>
       `;
     })
@@ -82,9 +82,9 @@ function renderBarChart(ledger) {
         <stop offset="0%" stop-color="#2563EB"></stop>
         <stop offset="100%" stop-color="#1E3A8A"></stop>
       </linearGradient>
-      <linearGradient id="vocoBarSky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#38BDF8"></stop>
-        <stop offset="100%" stop-color="#0284C7"></stop>
+      <linearGradient id="vocoBarCocoa" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#854221"></stop>
+        <stop offset="100%" stop-color="#4A2511"></stop>
       </linearGradient>
     </defs>
     <line x1="16" y1="42" x2="664" y2="42" stroke="#CBD5E1" stroke-dasharray="4 4"></line>
@@ -99,7 +99,7 @@ function renderDonutChart(waferProducts) {
   const totalDaily = waferProducts.reduce((s, p) => s + (Number(p.dailyProduction) || 0), 0) || 1;
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
-  const colors = ["#2A120A", "#123E8A", "#C8102E"];
+  const colors = ["#4A2511", "#1D4ED8", "#C8102E"];
 
   let offset = 0;
   const arcs = waferProducts
@@ -117,7 +117,7 @@ function renderDonutChart(waferProducts) {
     svg.innerHTML = `
       <circle cx="80" cy="80" r="${radius}" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="22"></circle>
       ${arcs}
-      <text x="80" y="77" text-anchor="middle" fill="#0F294A" font-size="18" font-weight="800" font-family="Plus Jakarta Sans">${totalDaily.toLocaleString("en-US")}</text>
+      <text x="80" y="77" text-anchor="middle" fill="#2B160C" font-size="18" font-weight="800" font-family="Plus Jakarta Sans">${totalDaily.toLocaleString("en-US")}</text>
       <text x="80" y="97" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700" font-family="Cairo">كرتونة اليوم</text>
     `;
   }
@@ -163,7 +163,7 @@ function renderWaferMiniGallery(waferProducts) {
             <strong style="font-size: 14.5px; display: block;">${escapeHtml(p.name)}</strong>
             <span style="font-size: 11.5px; color: var(--text-muted);">بسكوت ويفر غير محشي</span>
           </div>
-          <span class="material-symbols-outlined" style="color: var(--voco-blue); font-size: 18px;" aria-hidden="true">arrow_back</span>
+          <span class="material-symbols-outlined" style="color: var(--voco-cocoa); font-size: 18px;" aria-hidden="true">arrow_back</span>
         </div>
       </a>
     `

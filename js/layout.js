@@ -173,7 +173,7 @@ export function mountLayout({
     `
     : "";
 
-  // Global blurred atmospheric background (White + Sky/Royal Blue + Subtle Blurred Factory Photo)
+  // Global blurred atmospheric background (3-Flavor VOCO Packaging: Dark Chocolate Brown + Berry Crimson + Royal Vanilla Blue over Warm Cream)
   const bgLayer = document.createElement("div");
   bgLayer.className = "voco-bg-canvas";
   bgLayer.setAttribute("aria-hidden", "true");
@@ -283,7 +283,7 @@ export function mountLayout({
 
     <!-- Mobile Slide-Over Drawer -->
     <dialog id="mobileDrawer" class="mobile-drawer" aria-label="قائمة الجوال">
-      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid rgba(37, 99, 235, 0.16); margin-bottom: 12px; gap: 10px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid rgba(74, 37, 17, 0.14); margin-bottom: 12px; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
           <img data-img-key="official_logo" src="${getLogoSrc()}" alt="VOCO" class="drawer-logo-img voco-logo-sync">
           <div class="sidebar-brand-copy" style="align-items: flex-start; text-align: right; min-width: 0;">
@@ -298,7 +298,7 @@ export function mountLayout({
       <nav style="display: flex; flex-direction: column; gap: 6px;">
         ${buildNavLinks("nav-link")}
       </nav>
-      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(37, 99, 235, 0.16); display: flex; flex-direction: column; gap: 8px;">
+      <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(74, 37, 17, 0.14); display: flex; flex-direction: column; gap: 8px;">
         <button type="button" class="btn btn-sidebar-outline" data-open-camera="incoming" style="width: 100%;">
           <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
           <span>تصوير وارد / عربية / كشف</span>
