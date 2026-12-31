@@ -259,11 +259,6 @@ export function mountLayout({
           </div>
 
           <div class="topbar-actions">
-            <span id="firebaseSyncPill" class="sync-pill" title="حالة الاتصال بقاعدة بيانات Firebase">
-              <span class="sync-dot"></span>
-              <span class="sync-label" id="firebaseSyncText">اتصال...</span>
-            </span>
-
             <button type="button" id="headerCameraBtn" class="camera-header-btn" data-open-camera="incoming" title="كاميرا المصنع وتوثيق الواردات والعربيات وتقارير الكاش">
               <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">photo_camera</span>
               <span class="camera-btn-label">كاميرا التوثيق</span>
