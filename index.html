@@ -76,33 +76,72 @@
       </article>
     </section>
 
-    <!-- Visual Charts Row -->
-    <section class="charts-grid" aria-label="الرسوم البيانية">
-      <article class="card chart-card">
+    <!-- Visual Analytics Row (Seamless Frosted Dual-Spline Area Chart + Modern Flavor Production Cockpit) -->
+    <section class="charts-grid" aria-label="الرسوم البيانية ومؤشرات الإنتاج">
+      <article class="card chart-card analytics-glass-card">
         <header class="chart-header">
-          <div>
-            <h3 class="chart-title">مقارنة حركة الوارد (خامات) والمنصرف (كراتين ويفر)</h3>
-            <p class="chart-sub">الأداء الأسبوعي لخطوط الإنتاج والتوريد — مربوط لحظياً مع Firebase</p>
+          <div class="section-head-with-icon">
+            <span class="section-icon-pill blue"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span></span>
+            <div>
+              <h3 class="chart-title">مؤشر حركة الوارد (خامات) والمنصرف (كراتين ويفر)</h3>
+              <p class="chart-sub">منحنى الأداء الأسبوعي المباشر — مزامنة لحظية مع Firebase</p>
+            </div>
           </div>
-          <div class="chart-legend">
-            <span class="legend-item"><span class="legend-dot" style="background: #1D4ED8;"></span> وارد خامات (طن)</span>
-            <span class="legend-item"><span class="legend-dot" style="background: #C8102E;"></span> منصرف إنتاج (ألف كرتونة)</span>
+          <div id="chartModeSwitch" class="chart-mode-switch" role="tablist" aria-label="عرض المنحنى البياني">
+            <button type="button" class="chart-mode-btn active" data-chart-mode="both" role="tab" aria-selected="true">الكل</button>
+            <button type="button" class="chart-mode-btn" data-chart-mode="in" role="tab" aria-selected="false">الوارد</button>
+            <button type="button" class="chart-mode-btn" data-chart-mode="out" role="tab" aria-selected="false">المنصرف</button>
           </div>
         </header>
-        <div class="chart-svg-wrap">
-          <svg id="weeklyComparisonSvg" viewBox="0 0 680 230" class="bar-chart-svg" role="img" aria-label="مقارنة الوارد والمنصرف الأسبوعي"></svg>
+
+        <div class="chart-mini-stats">
+          <div class="chart-mini-pill">
+            <span class="mini-stat-label"><i style="background:#2563EB;"></i>إجمالي الوارد الأسبوعي</span>
+            <strong id="statWeekIn" class="tabular-nums mini-stat-val blue">0.0 طن</strong>
+          </div>
+          <div class="chart-mini-pill">
+            <span class="mini-stat-label"><i style="background:#C8102E;"></i>إجمالي المنصرف الأسبوعي</span>
+            <strong id="statWeekOut" class="tabular-nums mini-stat-val red">0.0 ألف كرتونة</strong>
+          </div>
+          <div class="chart-mini-pill">
+            <span class="mini-stat-label"><i style="background:#0F763D;"></i>ذروة التشغيل</span>
+            <strong id="statWeekPeak" class="mini-stat-val navy">—</strong>
+          </div>
+        </div>
+
+        <div class="spline-stage">
+          <div class="chart-svg-wrap">
+            <svg id="weeklyComparisonSvg" viewBox="0 0 680 245" class="bar-chart-svg" role="img" aria-label="منحنى مقارنة الوارد والمنصرف الأسبوعي"></svg>
+          </div>
+          <div id="weeklyChartReadout" class="chart-live-readout" aria-live="polite"></div>
         </div>
       </article>
 
-      <article class="card chart-card" style="justify-content: space-between;">
-        <header>
-          <h3 class="chart-title">توزيع الإنتاج حسب النكهة</h3>
-          <p class="chart-sub">بسكوت ويفر كلاسيك (غير محشي)</p>
+      <article class="card chart-card analytics-glass-card flavor-cockpit-card">
+        <header class="chart-header" style="align-items: flex-start;">
+          <div class="section-head-with-icon">
+            <span class="section-icon-pill crimson"><span class="material-symbols-outlined" aria-hidden="true">bakery_dining</span></span>
+            <div>
+              <h3 class="chart-title">توزيع الإنتاج حسب النكهة</h3>
+              <p class="chart-sub">بسكوت ويفر كلاسيك (غير محشي)</p>
+            </div>
+          </div>
         </header>
-        <div class="donut-chart-wrap">
-          <svg id="flavorDonutSvg" viewBox="0 0 160 160" class="donut-chart-svg" role="img" aria-label="توزيع نكهات الويفر"></svg>
+
+        <div class="flavor-total-hero">
+          <div class="flavor-total-figure">
+            <span id="flavorTotalToday" class="flavor-total-num tabular-nums">0</span>
+            <span class="flavor-total-unit">كرتونة اليوم</span>
+          </div>
+          <span class="flavor-live-pill">
+            <span class="flavor-live-dot" aria-hidden="true"></span>
+            <span>3 خطوط نشطة</span>
+          </span>
         </div>
-        <div id="flavorDonutLegend" style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--slate-border); padding-top: 12px;"></div>
+
+        <div id="flavorSegmentedBar" class="flavor-seg-bar" role="img" aria-label="نسب إنتاج نكهات الويفر"></div>
+
+        <div id="flavorCockpitList" class="flavor-cockpit-list"></div>
       </article>
     </section>
 

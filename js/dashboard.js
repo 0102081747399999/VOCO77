@@ -29,7 +29,69 @@ function computeRawTotalTons(rawMaterials) {
   }, 0);
 }
 
+let chartMode = "both";
+let activeChartDayIdx = 5;
+let chartEventsBound = false;
+
+function buildSmoothPath(points) {
+  if (!points.length) return "";
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i === 0 ? i : i - 1];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function buildAreaPath(points, baselineY) {
+  if (!points.length) return "";
+  const line = buildSmoothPath(points);
+  const last = points[points.length - 1];
+  const first = points[0];
+  return `${line} L ${last.x.toFixed(1)} ${baselineY.toFixed(1)} L ${first.x.toFixed(1)} ${baselineY.toFixed(1)} Z`;
+}
+
+function bindChartInteractionsOnce() {
+  if (chartEventsBound) return;
+  chartEventsBound = true;
+
+  const switcher = document.getElementById("chartModeSwitch");
+  switcher?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-chart-mode]");
+    if (!btn) return;
+    chartMode = btn.getAttribute("data-chart-mode") || "both";
+    switcher.querySelectorAll("[data-chart-mode]").forEach((b) => {
+      const isActive = b === btn;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", String(isActive));
+    });
+    renderBarChart(window.__vocoLatestState?.ledger || store.ledger);
+  });
+
+  const svg = document.getElementById("weeklyComparisonSvg");
+  const selectDay = (e) => {
+    const hit = e.target.closest("[data-day-idx]");
+    if (!hit) return;
+    const idx = Number(hit.getAttribute("data-day-idx"));
+    if (Number.isNaN(idx) || idx === activeChartDayIdx) return;
+    activeChartDayIdx = idx;
+    renderBarChart(window.__vocoLatestState?.ledger || store.ledger);
+  };
+  svg?.addEventListener("click", selectDay);
+  svg?.addEventListener("pointerenter", selectDay, true);
+}
+
 function renderBarChart(ledger) {
+  bindChartInteractionsOnce();
+
   const days = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
   const baseIncoming = [12, 16, 11, 17, 14, 15.5, 13.2];
   const baseOutgoing = [3.6, 3.1, 3.9, 3.4, 4.25, 3.8, 3.3];
@@ -46,99 +108,171 @@ function renderBarChart(ledger) {
   baseIncoming[5] = Math.min(24, +(baseIncoming[5] + extraIn * 0.2).toFixed(1));
   baseOutgoing[5] = Math.min(6.5, +(baseOutgoing[5] + extraOut * 0.15).toFixed(2));
 
-  const maxIn = 24;
-  const maxOut = 6.5;
-  const chartBottom = 186;
-  const chartHeight = 142;
+  // Update mini KPI pills
+  const totalIn = baseIncoming.reduce((s, v) => s + v, 0);
+  const totalOut = baseOutgoing.reduce((s, v) => s + v, 0);
+  let peakIdx = 0;
+  baseIncoming.forEach((v, i) => {
+    if (v > baseIncoming[peakIdx]) peakIdx = i;
+  });
+  const inEl = document.getElementById("statWeekIn");
+  const outEl = document.getElementById("statWeekOut");
+  const peakEl = document.getElementById("statWeekPeak");
+  if (inEl) inEl.textContent = `${totalIn.toFixed(1)} طن`;
+  if (outEl) outEl.textContent = `${totalOut.toFixed(2)} ألف كرتونة`;
+  if (peakEl) peakEl.textContent = `${days[peakIdx]} (${baseIncoming[peakIdx]} طن)`;
 
-  const bars = days
+  const safeIdx = Math.max(0, Math.min(days.length - 1, activeChartDayIdx));
+  const readoutEl = document.getElementById("weeklyChartReadout");
+  if (readoutEl) {
+    readoutEl.innerHTML = `
+      <span class="readout-day">يوم ${days[safeIdx]}</span>
+      <span class="readout-sep">•</span>
+      <span class="readout-item blue"><i style="background:#2563EB;"></i>الوارد: <strong class="tabular-nums">${baseIncoming[safeIdx]}</strong> طن</span>
+      <span class="readout-item red"><i style="background:#C8102E;"></i>المنصرف: <strong class="tabular-nums">${baseOutgoing[safeIdx]}</strong> ألف كرتونة</span>
+    `;
+  }
+
+  const maxIn = 22;
+  const maxOut = 5.6;
+  const padLeft = 42;
+  const padRight = 42;
+  const chartTop = 30;
+  const chartBottom = 200;
+  const chartHeight = chartBottom - chartTop;
+  const stepX = (680 - padLeft - padRight) / (days.length - 1);
+
+  const inPts = baseIncoming.map((val, idx) => ({
+    x: padLeft + idx * stepX,
+    y: chartBottom - Math.max(12, (Math.min(maxIn, val) / maxIn) * chartHeight),
+    val
+  }));
+  const outPts = baseOutgoing.map((val, idx) => ({
+    x: padLeft + idx * stepX,
+    y: chartBottom - Math.max(12, (Math.min(maxOut, val) / maxOut) * chartHeight),
+    val
+  }));
+
+  const showIn = chartMode === "both" || chartMode === "in";
+  const showOut = chartMode === "both" || chartMode === "out";
+  const activeX = padLeft + safeIdx * stepX;
+
+  const gridLines = [0.25, 0.5, 0.75, 1]
+    .map((ratio) => {
+      const y = chartBottom - ratio * chartHeight;
+      return `<line x1="20" y1="${y.toFixed(1)}" x2="660" y2="${y.toFixed(1)}" stroke="rgba(15, 41, 74, 0.08)" stroke-dasharray="4 5" stroke-width="1"></line>`;
+    })
+    .join("");
+
+  const dayLabelsAndHits = days
     .map((day, idx) => {
-      const x = 32 + idx * 92;
-      const inH = Math.max(14, Math.round((baseIncoming[idx] / maxIn) * chartHeight));
-      const outH = Math.max(14, Math.round((baseOutgoing[idx] / maxOut) * chartHeight));
-      const inY = chartBottom - inH;
-      const outY = chartBottom - outH;
+      const x = padLeft + idx * stepX;
+      const isAct = idx === safeIdx;
       return `
-        <g>
-          <rect x="${x}" y="${inY}" width="21" height="${inH}" rx="5" fill="url(#vocoBarNavy)">
-            <title>وارد خامات (${day}): ${baseIncoming[idx]} طن</title>
-          </rect>
-          <text x="${x + 10.5}" y="${inY - 6}" text-anchor="middle" fill="#1E3A8A" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans">${baseIncoming[idx]}</text>
-          <rect x="${x + 26}" y="${outY}" width="21" height="${outH}" rx="5" fill="url(#vocoBarRed)">
-            <title>منصرف إنتاج (${day}): ${baseOutgoing[idx]} ألف كرتونة</title>
-          </rect>
-          <text x="${x + 36.5}" y="${outY - 6}" text-anchor="middle" fill="#B91C2E" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans">${baseOutgoing[idx]}</text>
-          <text x="${x + 23.5}" y="214" text-anchor="middle" fill="#0F294A" font-size="14" font-weight="700" font-family="Cairo">${day}</text>
+        <g data-day-idx="${idx}" style="cursor: pointer;">
+          <rect x="${(x - stepX / 2).toFixed(1)}" y="8" width="${stepX.toFixed(1)}" height="232" fill="transparent"></rect>
+          <text x="${x.toFixed(1)}" y="228" text-anchor="middle" fill="${isAct ? "#0F294A" : "#64748B"}" font-size="${isAct ? "14" : "13"}" font-weight="${isAct ? "800" : "700"}" font-family="Cairo">${day}</text>
         </g>
       `;
     })
     .join("");
 
+  const inNodes = showIn
+    ? inPts
+        .map((p, i) => {
+          const isAct = i === safeIdx;
+          return `
+            <g>
+              ${isAct ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="rgba(37,99,235,0.18)"></circle>` : ""}
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isAct ? "6.5" : "4.5"}" fill="#FFFFFF" stroke="#2563EB" stroke-width="${isAct ? "3.2" : "2.4"}"></circle>
+              ${isAct ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 14).toFixed(1)}" text-anchor="middle" fill="#1E3A8A" font-size="11.5" font-weight="800" font-family="Plus Jakarta Sans">${p.val} طن</text>` : ""}
+            </g>
+          `;
+        })
+        .join("")
+    : "";
+
+  const outNodes = showOut
+    ? outPts
+        .map((p, i) => {
+          const isAct = i === safeIdx;
+          return `
+            <g>
+              ${isAct ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="12" fill="rgba(200,16,46,0.16)"></circle>` : ""}
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isAct ? "6.5" : "4.5"}" fill="#FFFFFF" stroke="#C8102E" stroke-width="${isAct ? "3.2" : "2.4"}"></circle>
+              ${isAct && chartMode !== "both" ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 14).toFixed(1)}" text-anchor="middle" fill="#B91C2E" font-size="11.5" font-weight="800" font-family="Plus Jakarta Sans">${p.val} ألف</text>` : ""}
+            </g>
+          `;
+        })
+        .join("")
+    : "";
+
   const svg = document.getElementById("weeklyComparisonSvg");
   if (!svg) return;
   svg.innerHTML = `
     <defs>
-      <linearGradient id="vocoBarNavy" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#2563EB"></stop>
-        <stop offset="100%" stop-color="#1E3A8A"></stop>
+      <linearGradient id="vocoAreaBlue" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(37, 99, 235, 0.30)"></stop>
+        <stop offset="100%" stop-color="rgba(37, 99, 235, 0.01)"></stop>
       </linearGradient>
-      <linearGradient id="vocoBarRed" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#E11D48"></stop>
-        <stop offset="100%" stop-color="#B91C2E"></stop>
+      <linearGradient id="vocoAreaRed" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(200, 16, 46, 0.26)"></stop>
+        <stop offset="100%" stop-color="rgba(200, 16, 46, 0.01)"></stop>
       </linearGradient>
     </defs>
-    <line x1="16" y1="42" x2="664" y2="42" stroke="#CBD5E1" stroke-dasharray="4 4"></line>
-    <line x1="16" y1="90" x2="664" y2="90" stroke="#CBD5E1" stroke-dasharray="4 4"></line>
-    <line x1="16" y1="138" x2="664" y2="138" stroke="#CBD5E1" stroke-dasharray="4 4"></line>
-    <line x1="16" y1="${chartBottom}" x2="664" y2="${chartBottom}" stroke="#94A3B8" stroke-width="1.5"></line>
-    ${bars}
+    ${gridLines}
+    <line x1="20" y1="${chartBottom}" x2="660" y2="${chartBottom}" stroke="rgba(15, 41, 74, 0.16)" stroke-width="1.2"></line>
+    <line x1="${activeX.toFixed(1)}" y1="${chartTop - 6}" x2="${activeX.toFixed(1)}" y2="${chartBottom}" stroke="rgba(29, 78, 216, 0.26)" stroke-dasharray="3 4" stroke-width="1.5"></line>
+    ${showIn ? `<path d="${buildAreaPath(inPts, chartBottom)}" fill="url(#vocoAreaBlue)"></path>` : ""}
+    ${showOut ? `<path d="${buildAreaPath(outPts, chartBottom)}" fill="url(#vocoAreaRed)"></path>` : ""}
+    ${showIn ? `<path d="${buildSmoothPath(inPts)}" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round"></path>` : ""}
+    ${showOut ? `<path d="${buildSmoothPath(outPts)}" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round"></path>` : ""}
+    ${inNodes}
+    ${outNodes}
+    ${dayLabelsAndHits}
   `;
 }
 
 function renderDonutChart(waferProducts) {
   const totalDaily = waferProducts.reduce((s, p) => s + (Number(p.dailyProduction) || 0), 0) || 1;
-  const radius = 56;
-  const circumference = 2 * Math.PI * radius;
-  const colors = ["#4A2511", "#1D4ED8", "#C8102E"];
+  const palette = ["#5C2812", "#2563EB", "#C8102E"];
 
-  let offset = 0;
-  const arcs = waferProducts
-    .map((p, idx) => {
-      const val = Number(p.dailyProduction) || 0;
-      const len = (val / totalDaily) * circumference;
-      const arc = `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="${colors[idx % colors.length]}" stroke-width="22" stroke-dasharray="${len.toFixed(1)} ${circumference.toFixed(1)}" stroke-dashoffset="-${offset.toFixed(1)}" transform="rotate(-90 80 80)"></circle>`;
-      offset += len;
-      return arc;
-    })
-    .join("");
+  const totalEl = document.getElementById("flavorTotalToday");
+  if (totalEl) totalEl.textContent = totalDaily.toLocaleString("en-US");
 
-  const svg = document.getElementById("flavorDonutSvg");
-  if (svg) {
-    svg.innerHTML = `
-      <circle cx="80" cy="80" r="${radius}" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="22"></circle>
-      ${arcs}
-      <text x="80" y="77" text-anchor="middle" fill="#0F294A" font-size="18" font-weight="800" font-family="Plus Jakarta Sans">${totalDaily.toLocaleString("en-US")}</text>
-      <text x="80" y="97" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700" font-family="Cairo">كرتونة اليوم</text>
-    `;
+  const segBar = document.getElementById("flavorSegmentedBar");
+  if (segBar) {
+    segBar.innerHTML = waferProducts
+      .map((p, idx) => {
+        const val = Number(p.dailyProduction) || 0;
+        const pct = Math.max(4, Math.round((val / totalDaily) * 100));
+        const col = palette[idx % palette.length];
+        return `<span class="flavor-seg-piece" style="width:${pct}%; background: linear-gradient(90deg, ${col}, ${col}cc);" title="${escapeHtml(p.name)}: ${pct}%"></span>`;
+      })
+      .join("");
   }
 
-  const legend = document.getElementById("flavorDonutLegend");
-  if (legend) {
-    legend.innerHTML = waferProducts
+  const listEl = document.getElementById("flavorCockpitList");
+  if (listEl) {
+    listEl.innerHTML = waferProducts
       .map((p, idx) => {
-        const pct = Math.round(((Number(p.dailyProduction) || 0) / totalDaily) * 100);
-        const col = colors[idx % colors.length];
+        const val = Number(p.dailyProduction) || 0;
+        const pct = Math.round((val / totalDaily) * 100);
+        const col = palette[idx % palette.length];
         return `
-          <div style="display: flex; flex-direction: column; gap: 4px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px;">
-              <span style="display: inline-flex; align-items: center; gap: 7px; font-weight: 700;">
-                <span style="width: 10px; height: 10px; border-radius: 50%; background: ${col};"></span>
-                ${escapeHtml(p.name)}
-              </span>
-              <span class="tabular-nums" style="font-weight: 800; color: ${col};">${pct}%</span>
+          <div class="flavor-row-card">
+            <div class="flavor-row-top">
+              <div class="flavor-row-identity">
+                <img src="${escapeHtml(p.imgUrl)}" alt="${escapeHtml(p.name)}" class="flavor-row-thumb" loading="lazy">
+                <div>
+                  <strong class="flavor-row-name">${escapeHtml(p.name)}</strong>
+                  <span class="flavor-row-meta"><span class="tabular-nums">${val.toLocaleString("en-US")}</span> كرتونة / يوم</span>
+                </div>
+              </div>
+              <span class="flavor-row-pct tabular-nums" style="color:${col}; background:${col}18; border-color:${col}33;">${pct}%</span>
             </div>
-            <div style="width: 100%; height: 6px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden;">
-              <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, ${col}, ${col}cc);"></div>
+            <div class="flavor-row-track">
+              <div class="flavor-row-fill" style="width:${pct}%; background: linear-gradient(90deg, ${col}, ${col}bb);"></div>
             </div>
           </div>
         `;
